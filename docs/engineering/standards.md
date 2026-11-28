@@ -1,6 +1,6 @@
 # Engineering standards
 
-**Status:** Baseline for implementation planning; tooling is not installed or configured.
+**Status:** Baseline for implementation. The local app, TypeScript, and ESLint are configured; CI and automated tests are not yet configured.
 
 ## Code and design
 

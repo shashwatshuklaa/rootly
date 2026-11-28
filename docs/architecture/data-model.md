@@ -1,6 +1,6 @@
 # Data model
 
-**Status:** Proposed relational model for PostgreSQL. This is a conceptual schema; table names, exact columns, ORM, and retention schedule remain open.
+**Status:** Proposed relational model for PostgreSQL and the first home Wi-Fi slice. This is a conceptual schema; table names, exact columns, ORM, anonymous-session access mechanism, and retention schedule remain open.
 
 PostgreSQL is the established database direction. The earlier standalone specification proposed MongoDB, but that was not adopted and conflicts with the project baseline. The data below is intentionally expressed as entities and relationships rather than provider-specific migration code.
 
@@ -8,8 +8,8 @@ PostgreSQL is the established database direction. The earlier standalone specifi
 
 | Entity | Purpose | Important fields / relationships |
 |---|---|---|
-| `User` | Optional identity if accounts are approved | Internal ID, created time; session ownership is enforced server-side. |
-| `DiagnosticSession` | Current investigation and lifecycle | ID, optional owner, state, domain label, created/updated time, version, retention/deletion state. |
+| `User` | Not required for the first version, which starts sessions without accounts; possible future identity if accounts are later approved | No first-version account record. If added later, internal ID and created time; session ownership must be enforced server-side. |
+| `DiagnosticSession` | Current investigation and lifecycle | ID, anonymous access reference (design open), state, domain label, created/updated time, version, retention/deletion state. |
 | `ProblemReport` | Initial issue and corrected summary | Session ID, text, provenance, revision, created time. Avoid storing duplicate raw content without a need. |
 | `Question` | Question asked during the workflow | Session ID, prompt, purpose, response type, state, policy/version metadata. |
 | `Answer` | User's response or skip/correction | Question ID, session ID, content, provenance, created time. |
@@ -29,8 +29,9 @@ Relationships should be constrained with foreign keys and transactions where one
 - Record source and revision so a user can correct extracted or inferred facts.
 - Do not store provider credentials in session records.
 - Treat deletion and expiry as end-to-end operations covering derived records, external storage if later added, and backups according to a documented policy.
-- Decide whether full content needs persistence only after account mode, provider sharing, export, and retention requirements are resolved.
+- Decide whether full content needs persistence only after anonymous-session lifecycle, provider sharing, export, and retention requirements are resolved.
+- Use fictional examples for development and evaluation. Do not send real user conversations to an external provider until provider terms and allowed sharing have been reviewed and approved.
 
 ## Open choices
 
-ORM and migration workflow (Prisma vs Drizzle), guest-session identifier design, retention periods, content encryption/key management, export format, and deletion behavior for backups need design review before implementation. Binary file storage is excluded from the initial text-only scope.
+ORM and migration workflow (Prisma vs Drizzle), anonymous-session access and recovery design, retention periods, content encryption/key management, export format, and deletion behavior for backups need design review before implementation. Binary file storage is excluded from the initial text-only scope.

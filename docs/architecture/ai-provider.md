@@ -25,7 +25,9 @@ Keep the interface capable of supporting more than one provider, but start with 
 
 ## Data sent to providers
 
-No provider has been selected and no data-sharing policy has been approved. Before enabling a provider, document what fields are sent, purpose, retention, training use, region, subprocessors, deletion behavior, contractual terms, and cost controls. Minimize or redact personal information where practical. Do not promise that a provider does not retain or train on data without verifying the applicable plan and contract.
+No provider has been selected and the complete data-sharing policy remains open. One restriction is established: do not send real user conversations to an external provider until its terms have been reviewed and the allowed sharing has been approved. Before enabling a provider, document what fields are sent, purpose, retention, training use, region, subprocessors, deletion behavior, contractual terms, and cost controls. Minimize or redact personal information where practical. Do not promise that a provider does not retain or train on data without verifying the applicable plan and contract.
+
+For local development and evaluation, use a mock implementation of the provider interface with fictional fixtures. Do not require a live provider key for local setup. Connecting a real provider also waits for a provider selection and an agreed spending limit.
 
 ## Selection gate
 

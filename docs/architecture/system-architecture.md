@@ -1,6 +1,6 @@
 # System architecture
 
-**Status:** Proposed system design based on the established modular-monolith direction. No code or infrastructure exists yet.
+**Status:** Proposed production design based on the modular-monolith direction. A local Next.js prototype now demonstrates the first journey with in-memory state and a mock provider; there is no production infrastructure, database, or real provider integration.
 
 ## Architecture choice
 

@@ -1,6 +1,6 @@
 # Initial release scope
 
-**Status:** Product boundary baseline, with key details still to be decided.
+**Status:** Product boundary baseline. The first build slice and session approach are selected; provider, retention, and release details remain open.
 
 ## Included direction
 
@@ -14,7 +14,9 @@
 - Start with safe, reversible recommendations. Before recommending a step that could delete data, weaken security, or cost money, explain the risk and ask the user to confirm.
 - Backend-controlled AI access; model output is validated before it can affect session state.
 
-The first detailed documented journey is [a device connected to home Wi-Fi with no internet](journeys/home-wifi-connected-no-internet.md). This documents one case; the first issue family to implement and the order of other cases remain open. Internet connectivity, device setup, and common phone or computer problems are in scope, not an approved priority order.
+The first build slice is [a device connected to home Wi-Fi with no internet](journeys/home-wifi-connected-no-internet.md). This is one starting case for a general troubleshooting product, not a fixed catalog of prewritten problems and solutions. Other issue families can be considered after evaluating this journey. Internet connectivity, device setup, and common phone or computer problems remain in the broader initial problem area.
+
+For the first version, users can start an anonymous session without creating an account. Development and evaluation use fictional examples. Do not send real user conversations to an external AI provider until its data terms have been reviewed and the allowed sharing has been approved. Session persistence and expiry details remain open.
 
 ## Explicitly outside the initial release
 
@@ -33,8 +35,7 @@ High-risk or out-of-scope requests need a safe response path. The exact technica
 
 ## Decisions still open
 
-- Which issue family within everyday technology support should be implemented first?
-- Are sessions anonymous, account-based, or both?
-- What content can be sent to an external AI provider, and for how long may it be retained?
+- What content, if any, can be sent to an external AI provider, and for how long may it be retained? Real user conversations are not approved for provider sharing yet.
 - Which provider and model may be used, and what request/session/monthly spending limits apply?
-- Which outcome measures and minimum release thresholds define success?
+- What minimum release thresholds define success? The primary early outcome signal is whether users report that the issue was fixed.
+- How long are anonymous sessions retained, and how can a user resume or delete one?

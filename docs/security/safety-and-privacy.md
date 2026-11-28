@@ -1,6 +1,6 @@
 # Security, privacy, and AI safety requirements
 
-**Status:** Requirements baseline. Jurisdiction, account mode, data-retention periods, provider, and launch review remain open.
+**Status:** Requirements baseline. Anonymous sessions without account creation are selected for the first version. Jurisdiction, session-retention details, provider, provider-sharing terms, and launch review remain open.
 
 ## Trust boundaries and threats
 
@@ -30,9 +30,10 @@ Requests outside the supported technical scope should receive a clear boundary r
 
 ## Privacy decisions required before provider use or launch
 
-- Anonymous sessions vs required accounts and the resulting access model.
+- Anonymous sessions are the first-version direction; session expiry, recovery, and deletion behavior still need definition.
 - What user content is persisted, for what purpose, and for how long.
-- Whether and what content is sent to a selected AI provider.
+- Development and evaluation use fictional examples. Do not send real user conversations to an external AI provider until its data terms have been reviewed and the allowed sharing has been approved.
+- Whether and what content is sent to a selected AI provider beyond that restriction.
 - Provider retention, training use, subprocessors, geographic processing, and deletion terms.
 - User access, export, correction, deletion, and session-expiry behavior.
 - Launch geography, age policy, and applicable legal review.

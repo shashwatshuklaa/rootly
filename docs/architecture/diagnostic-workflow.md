@@ -23,6 +23,21 @@ verifying → evaluating (new evidence) | resolved_reported | unresolved | stopp
 7. **Guide:** explain one step at a time in plain language, including its purpose, expected result, prerequisites, and risk. Do not move on to another step until the user has had a chance to report what happened.
 8. **Verify:** after each step, ask whether it worked and what the user observed. Record the outcome, update evidence, and choose the next step based on that report.
 
+## First-slice contract: home Wi-Fi with no internet
+
+The [home Wi-Fi journey](../product/journeys/home-wifi-connected-no-internet.md) is the first scenario used to build and evaluate the general diagnostic workflow. It is not a separate solver implementation or a requirement to maintain a fixed catalog of every possible issue and answer. The workflow uses the same report, question, hypothesis, evidence, recommendation, and outcome concepts for this and later supported cases.
+
+For this slice, the application must be able to:
+
+- preserve the user's report separately from facts learned through clarification;
+- keep competing explanations and link observations that support, weaken, or do not distinguish them;
+- choose a relevant clarification or one safe check from the current evidence, with the journey's safety rules enforced by application policy;
+- record a check as completed, skipped, unavailable, or inconclusive, and ask for its result before advancing;
+- explain the specific risk and collect explicit confirmation before guiding the user to carry out the journey's gated actions; and
+- finish with user-reported resolution, unresolved, stopped, or out-of-scope status without claiming an unverified cause.
+
+The journey provides concrete behavior and evaluation examples. The application workflow and state transitions remain reusable and application-controlled; case-specific guidance cannot bypass shared safety policy.
+
 ## Question selection
 
 Question choice is a product workflow, not free-form model autonomy. Candidate ranking factors are: relevance to unresolved uncertainty, likely ability to change the next step, user burden, sensitivity, and safety. Ask only when the expected benefit justifies the burden. Use patient, everyday language and do not assume technical knowledge. Allow “I don't know,” skip, correction, and stop paths.

@@ -1,0 +1,303 @@
+"use client";
+
+import { useState } from "react";
+import type { FormEvent } from "react";
+import type { DiagnosticSessionView, SessionStatus } from "@/src/diagnostic/contracts";
+
+type StartResult =
+  | { supported: false; message: string }
+  | { supported: true; view: DiagnosticSessionView };
+
+type SessionResult = { view: DiagnosticSessionView };
+
+const statusLabel: Record<SessionStatus, string> = {
+  active: "In progress",
+  resolved_reported: "You report it’s working",
+  unresolved: "Still unresolved",
+  stopped: "Stopped by you",
+  unsupported: "Not covered in this preview",
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isDiagnosticSessionView(value: unknown): value is DiagnosticSessionView {
+  return (
+    isRecord(value) &&
+    typeof value.journeyName === "string" &&
+    typeof value.status === "string" &&
+    Array.isArray(value.messages) &&
+    Array.isArray(value.hypotheses) &&
+    typeof value.canGoBack === "boolean"
+  );
+}
+
+function isStartResult(value: unknown): value is StartResult {
+  if (!isRecord(value) || typeof value.supported !== "boolean") return false;
+  if (!value.supported) return typeof value.message === "string";
+  return isDiagnosticSessionView(value.view);
+}
+
+function isSessionResult(value: unknown): value is SessionResult {
+  return isRecord(value) && isDiagnosticSessionView(value.view);
+}
+
+async function postJson(path: string, body: Record<string, string>) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const result: unknown = await response.json();
+  if (!response.ok) {
+    const message = isRecord(result) && typeof result.error === "string"
+      ? result.error
+      : "We couldn’t continue just now. Please try again.";
+    throw new Error(message);
+  }
+  return result;
+}
+
+export default function DiagnosticSession() {
+  const [description, setDescription] = useState("");
+  const [view, setView] = useState<DiagnosticSessionView | null>(null);
+  const [unsupportedMessage, setUnsupportedMessage] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleStart(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setUnsupportedMessage("");
+    setIsLoading(true);
+
+    try {
+      const result: unknown = await postJson("/api/diagnostic/start", { description });
+      if (!isStartResult(result)) throw new Error("We couldn’t start just now. Please try again.");
+      if (!result.supported) {
+        setUnsupportedMessage(result.message);
+        return;
+      }
+      setView(result.view);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We couldn’t start just now. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function answer(value: string) {
+    if (!view?.sessionId || isLoading) return;
+    setError("");
+    setIsLoading(true);
+    try {
+      const result: unknown = await postJson("/api/diagnostic/answer", {
+        sessionId: view.sessionId,
+        answer: value,
+      });
+      if (!isSessionResult(result)) throw new Error("We couldn’t continue just now. Please try again.");
+      setView(result.view);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We couldn’t continue just now. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function stop() {
+    if (!view?.sessionId || isLoading) return;
+    setError("");
+    setIsLoading(true);
+    try {
+      const result: unknown = await postJson("/api/diagnostic/stop", {
+        sessionId: view.sessionId,
+      });
+      if (!isSessionResult(result)) throw new Error("We couldn’t stop just now. Please try again.");
+      setView(result.view);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We couldn’t stop just now. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function goBack() {
+    if (!view?.sessionId || isLoading || !view.canGoBack) return;
+    setError("");
+    setIsLoading(true);
+    try {
+      const result: unknown = await postJson("/api/diagnostic/back", {
+        sessionId: view.sessionId,
+      });
+      if (!isSessionResult(result)) throw new Error("We couldn’t return to the previous question.");
+      setView(result.view);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We couldn’t return to the previous question.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function startOver() {
+    if (view?.sessionId) {
+      try {
+        await postJson("/api/diagnostic/close", { sessionId: view.sessionId });
+      } catch {
+        // The local preview can still be cleared if its server session expired.
+      }
+    }
+    setDescription("");
+    setView(null);
+    setUnsupportedMessage("");
+    setError("");
+  }
+
+  return (
+    <div className="session-shell">
+      {!view && !unsupportedMessage ? (
+        <form className="starter-form" onSubmit={handleStart}>
+          <label htmlFor="problem-description">
+            Describe the problem in your own words
+          </label>
+          <textarea
+            id="problem-description"
+            name="description"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="My phone says it’s connected to home Wi-Fi, but I can’t get online."
+            maxLength={1200}
+            required
+            rows={4}
+            aria-describedby="description-help"
+          />
+          <div className="form-meta">
+            <span id="description-help">A short description is enough to begin.</span>
+            <span>{description.length}/1200</span>
+          </div>
+          {error ? <p className="form-error" role="alert">{error}</p> : null}
+          <button className="start-button" type="submit" disabled={isLoading}>
+            {isLoading ? "Starting…" : "Start this guided check"}
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      ) : null}
+
+      {unsupportedMessage ? (
+        <div className="unsupported-panel" role="status">
+          <p>{unsupportedMessage}</p>
+          <button className="text-button" type="button" onClick={startOver}>
+            Try another description
+          </button>
+        </div>
+      ) : null}
+
+      {view ? (
+        <div className="journey-view">
+          <div className="journey-topline">
+            <span className="journey-name">{view.journeyName}</span>
+            <span className={`status-pill status-${view.status}`} role="status">
+              {statusLabel[view.status]}
+            </span>
+          </div>
+
+          <div className="transcript" aria-live="polite">
+            {view.messages.map((message) => (
+              <div className={`message-row message-${message.role}`} key={message.id}>
+                {message.role === "assistant" ? (
+                  <span className="assistant-avatar" aria-hidden="true">r</span>
+                ) : null}
+                <div className="message-bubble">
+                  <span className="message-label">
+                    {message.role === "assistant" ? "Rootly · sample guide" : "You"}
+                  </span>
+                  <p>{message.content}</p>
+                </div>
+              </div>
+            ))}
+
+            {view.prompt ? (
+              <div className="message-row message-assistant current-turn">
+                <span className="assistant-avatar" aria-hidden="true">r</span>
+                <div className="message-bubble current-prompt">
+                  <span className="message-label">Rootly · sample guide</span>
+                  {view.prompt.lead ? <p>{view.prompt.lead}</p> : null}
+                  {view.prompt.riskExplanation ? (
+                    <div className="risk-note">
+                      <strong>Before you choose:</strong> {view.prompt.riskExplanation}
+                    </div>
+                  ) : null}
+                  {view.prompt.instruction ? (
+                    <div className="step-note">
+                      <strong>One check</strong>
+                      <p>{view.prompt.instruction}</p>
+                    </div>
+                  ) : null}
+                  <p className="prompt-question">{view.prompt.question}</p>
+                  <div className="choice-list">
+                    {view.prompt.choices.map((choice) => (
+                      <button
+                        className="choice-button"
+                        type="button"
+                        key={choice.value}
+                        onClick={() => answer(choice.value)}
+                        disabled={isLoading}
+                      >
+                        {choice.label}
+                      </button>
+                    ))}
+                  </div>
+                  {error ? <p className="form-error" role="alert">{error}</p> : null}
+                  {view.canGoBack ? (
+                    <button className="text-button" type="button" onClick={goBack} disabled={isLoading}>
+                      Change my previous answer
+                    </button>
+                  ) : null}
+                  <button className="text-button stop-button" type="button" onClick={stop} disabled={isLoading}>
+                    End this session
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          {view.hypotheses.length > 0 ? (
+            <section className="hypothesis-panel" aria-labelledby="hypotheses-title">
+              <div className="hypothesis-heading">
+                <div>
+                  <p className="message-label">What the checks may suggest</p>
+                  <h3 id="hypotheses-title">Possible causes</h3>
+                </div>
+                <span className="not-diagnosis">Not a confirmed diagnosis</span>
+              </div>
+              <ul>
+                {view.hypotheses.map((hypothesis) => (
+                  <li key={hypothesis.name}>
+                    <div className="hypothesis-title">
+                      <strong>{hypothesis.name}</strong>
+                      <span>{hypothesis.status}</span>
+                    </div>
+                    <p>{hypothesis.reason}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {view.status !== "active" ? (
+            <div className="session-actions">
+              {view.canGoBack ? (
+                <button className="text-button" type="button" onClick={goBack} disabled={isLoading}>
+                  Change my previous answer
+                </button>
+              ) : null}
+              <button className="start-button restart-button" type="button" onClick={startOver}>
+                Start a new check <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 # Troubleshooting journey: connected to home Wi-Fi, no internet
 
-**Status:** First documented case journey; planning only. This describes one guided diagnostic path and does not select an AI provider or decide unrelated product questions.
+**Status:** First build-slice specification. A local mock-backed prototype implements this guided path; it is not a production journey and does not select an AI provider or decide unrelated product questions.
 
 ## User and problem
 

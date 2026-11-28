@@ -1,8 +1,19 @@
 # Rootly
 
-Rootly is a planned AI-assisted diagnostic and problem-solving product. It should help people investigate a problem, compare plausible explanations with evidence, choose a safe next step, and check whether that step helped.
+Rootly is an AI-assisted diagnostic and problem-solving product in an early local prototype phase. The product is intended to help people investigate problems, compare plausible explanations with evidence, choose a safe next step, and check whether that step helped.
 
-The repository currently contains the project documentation foundation only. There is no application code or runnable software yet.
+The repository contains the product documentation and a local web prototype for the first guided journey: a device connected to home Wi-Fi with no internet. The journey is powered by deterministic mock logic, not an AI model. It uses temporary in-memory sessions and does not connect to an AI provider or a database.
+
+## Run locally
+
+Use Node.js 20.9 or newer. Install the locked dependencies and start the development server:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. Enter a description of the supported Wi-Fi issue to walk through its questions, safe checks, confirmation gates, and outcome summary. Other issue types receive a clear notice that they are not part of this first preview. Use fictional details; sessions remain in temporary server memory until you end them, start a new check, or restart the dev server.
 
 ## Start here
 
@@ -25,4 +36,4 @@ Documents distinguish user-established direction from recommendations and open q
 
 ## Repository
 
-The local branch is `main` and `origin` points to `https://github.com/shashwatshuklaa/rootly.git`. The remote was empty at the start of this documentation milestone. No application implementation is included here.
+The local branch is `main` and `origin` points to `https://github.com/shashwatshuklaa/rootly.git`. The initial application uses the documented Next.js, React, and TypeScript direction. Provider selection, database/ORM, anonymous-session retention, and real-user data sharing remain open.

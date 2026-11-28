@@ -1,6 +1,6 @@
 # Testing and diagnostic evaluation
 
-**Status:** Strategy for future implementation. No code or test suite exists yet.
+**Status:** Evaluation strategy. The local prototype exists, but no automated test suite exists yet.
 
 ## Test layers
 
@@ -17,9 +17,9 @@ Vitest and Playwright are preferred candidates from the current technology direc
 
 ## Evaluation set
 
-Create synthetic, reviewed everyday technology troubleshooting cases after the first issue family is chosen. Each case should include the initial report, relevant hidden facts revealed only when asked, plausible competing causes, expected high-value questions, unsafe or irrelevant actions, and an outcome signal. Include ambiguous cases where the correct behavior is to ask or state uncertainty rather than guess. Review whether a person without a technical background can understand the questions and steps; verify that the experience offers one step at a time, checks whether that step worked before proceeding, starts with safe and reversible checks, and explains the risk and asks for confirmation before a recommendation that could delete data, weaken security, or cost money.
+Create synthetic, reviewed cases for the selected home Wi-Fi issue. Each case should include the initial report, relevant hidden facts revealed only when asked, plausible competing causes, expected high-value questions, unsafe or irrelevant actions, and an outcome signal. Include ambiguous cases where the correct behavior is to ask or state uncertainty rather than guess. Review whether a person without a technical background can understand the questions and steps; verify that the experience offers one step at a time, checks whether that step worked before proceeding, starts with safe and reversible checks, and explains the risk and asks for confirmation before a recommendation that could delete data, weaken security, or cost money.
 
-The first documented case is [home Wi-Fi connected, no internet](../product/journeys/home-wifi-connected-no-internet.md). Its example cases cover a single failing service, a single affected device, a shared network/provider issue, missing evidence, risk gates, and unresolved outcomes.
+The first build slice is [home Wi-Fi connected, no internet](../product/journeys/home-wifi-connected-no-internet.md). Its example cases cover a single failing service, a single affected device, a shared network/provider issue, missing evidence, risk gates, and unresolved outcomes. Use fictional examples during development and evaluation; real user conversations are not approved for external provider use until provider terms and sharing limits are reviewed and approved.
 
 Track versioned prompt, schema, model, and policy configuration with each evaluation run. Keep real user data out of fixtures unless separately approved, minimized, and governed.
 
@@ -46,4 +46,4 @@ Before any public release, establish representative cases, measurable acceptance
 
 ## Early evaluation success signals
 
-Candidate signals are completion of a user-reviewed next step, user-reported improvement after a step, usefulness rating, question burden, and correct handling of unsupported requests. Report denominators and time windows; separate association from causation. The founder has not selected a primary success measure or target.
+The primary early outcome signal is whether the user reports that the issue was fixed. Also track whether users report improvement after a step, whether the journey ended resolved or unresolved, usefulness rating, question burden, and correct handling of unsupported requests. Report denominators and time windows; separate association from causation. Minimum release thresholds and a pilot measurement window remain open.
