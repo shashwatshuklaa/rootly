@@ -284,7 +284,11 @@ test("router restart interruption risk is explained before the user chooses", as
   await expect(page.getByRole("button", { name: "Yes, I manage it and now is a good time" })).toBeVisible();
   await expectNoAccessibilityViolations(page);
 
-  await page.getByRole("button", { name: "No, I’m unsure, or I’d rather skip" }).click();
+  await page.getByRole("button", { name: "Yes, I manage it and now is a good time" }).click();
+  const restartStep = page.locator(".current-prompt .step-note");
+  await expect(restartStep).toContainText(/do not press or hold a button marked Reset/i);
+  await expect(restartStep).toContainText(/can erase settings/i);
+  await page.getByRole("button", { name: "No, or I’d rather stop" }).click();
   await expect(page.getByText("Still unresolved", { exact: true })).toBeVisible();
 });
 
