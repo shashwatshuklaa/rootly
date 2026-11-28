@@ -355,6 +355,47 @@ test("hostile HTML in a problem description is rendered as text", async ({ page 
   expect(await page.evaluate(() => Boolean((window as Window & { rootlyXss?: boolean }).rootlyXss))).toBe(false);
 });
 
+test("markup in assistant content is rendered as text", async ({ page }) => {
+  const assistantContent = 'A note from the guide: <img src=x onerror="window.rootlyAssistantXss=true">';
+  await page.route("**/api/diagnostic/start", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        supported: true,
+        view: {
+          sessionId: "test-session",
+          journeyName: "Home Wi-Fi connected, no internet",
+          status: "active",
+          messages: [{ id: 1, role: "assistant", content: assistantContent }],
+          hypotheses: [],
+          prompt: {
+            id: "device_type",
+            question: "What device is having the problem?",
+            choices: [
+              { value: "phone", label: "A phone" },
+              { value: "computer", label: "A computer" },
+              { value: "other", label: "Something else" },
+              { value: "unsure", label: "I’m not sure" },
+            ],
+          },
+          canGoBack: false,
+        },
+      }),
+    });
+  });
+
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My laptop is connected to home Wi-Fi, but pages will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+
+  await expect(page.getByText(assistantContent, { exact: true })).toBeVisible();
+  await expect(page.locator(".message-assistant img")).toHaveCount(0);
+  expect(await page.evaluate(() => Boolean((window as Window & { rootlyAssistantXss?: boolean }).rootlyAssistantXss))).toBe(false);
+});
+
 test("keyboard users can complete the computer reconnect journey one step at a time", async ({ page }) => {
   await page.goto("/");
   const description = page.getByLabel("Describe the problem in your own words");
