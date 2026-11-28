@@ -102,6 +102,33 @@ test("a second phone online test shows the cellular-data warning before choices"
   await page.getByRole("button", { name: "End this session" }).click();
 });
 
+test("a phone user sees the data-cost warning before post-reconnection verification", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My phone is on home Wi-Fi, but internet pages will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  await page.getByRole("button", { name: "A phone" }).click();
+  await page.getByRole("button", { name: "Yes, I’m okay with that" }).click();
+  await page.getByRole("button", { name: "It still didn’t open" }).click();
+  await page.getByRole("button", { name: "Yes, I have one" }).click();
+  await page.getByRole("button", { name: "A computer" }).click();
+  await page.getByRole("button", { name: "It opened" }).click();
+
+  const toggleConsent = page.locator(".current-prompt");
+  await expect(toggleConsent.locator(".risk-note")).toContainText(/turning Wi-Fi off may cause your phone to use mobile data/i);
+  await page.getByRole("button", { name: "Yes, I understand and want to continue" }).click();
+  await page.getByRole("button", { name: "Yes, I did that" }).click();
+
+  const verificationConsent = page.locator(".current-prompt");
+  await expect(verificationConsent.locator(".risk-note")).toContainText(/some phones may use mobile data automatically/i);
+  await expect(verificationConsent.locator(".risk-note")).toContainText(/mobile data charges may apply/i);
+  await expect(page.getByRole("button", { name: "It opened" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Skip it; I’m unsure or don’t agree" }).click();
+  await expect(page.getByText(/couldn’t confirm the result/i)).toBeVisible();
+  await page.getByRole("button", { name: "Start a new check" }).click();
+});
+
 test("hostile HTML in a problem description is rendered as text", async ({ page }) => {
   const description =
     'My laptop is on home Wi-Fi, but internet pages will not load. <img src=x onerror="window.rootlyXss=true">';
