@@ -63,6 +63,25 @@ describe("home Wi-Fi connected, no internet journey", () => {
     expect(session.evidence.comparison).toBe("skipped");
   });
 
+  it("requires agreement to the comparison phone warning before testing another online service", () => {
+    const session = start("phone");
+    choose(session, "agree");
+    choose(session, "fails");
+    choose(session, "available");
+    choose(session, "phone");
+
+    const comparisonConsent = expectPrompt(session, "comparison_phone_consent");
+    expect(comparisonConsent.riskExplanation).toMatch(/mobile data charges may apply/i);
+    expect(comparisonConsent.choices.map((choice) => choice.value)).toEqual(["agree", "skip"]);
+
+    choose(session, "agree");
+    expectPrompt(session, "comparison_online_test");
+    choose(session, "fails");
+
+    expectPrompt(session, "provider_outage");
+    expect(session.evidence.comparison).toBe("fails");
+  });
+
   it("keeps the Wi-Fi toggle and verification separately gated, and unresolved if verification is skipped", () => {
     const session = start("phone");
     choose(session, "agree");
