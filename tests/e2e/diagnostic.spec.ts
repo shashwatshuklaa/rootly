@@ -80,6 +80,28 @@ test("mobile landing page fits the viewport and passes automated accessibility r
   await expectNoAccessibilityViolations(page);
 });
 
+test("a second phone online test shows the cellular-data warning before choices", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My phone is on home Wi-Fi, but internet pages will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  await page.getByRole("button", { name: "A phone" }).click();
+  await page.getByRole("button", { name: "Yes, I’m okay with that" }).click();
+  await page.getByRole("button", { name: "It still didn’t open" }).click();
+  await page.getByRole("button", { name: "Yes, I have one" }).click();
+  await page.getByRole("button", { name: "A phone" }).click();
+
+  const consentPrompt = page.locator(".current-prompt");
+  await expect(consentPrompt.locator(".risk-note")).toContainText(/some phones may use mobile data automatically/i);
+  await expect(consentPrompt.locator(".risk-note")).toContainText(/mobile data charges may apply/i);
+  await expect(page.getByRole("button", { name: "It opened" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Yes, I’m okay with that" })).toBeVisible();
+  await page.getByRole("button", { name: "Skip it; I’m unsure or don’t agree" }).click();
+  await expect(page.getByText("Have you already seen an outage message from your internet provider?", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "End this session" }).click();
+});
+
 test("hostile HTML in a problem description is rendered as text", async ({ page }) => {
   const description =
     'My laptop is on home Wi-Fi, but internet pages will not load. <img src=x onerror="window.rootlyXss=true">';
