@@ -181,6 +181,36 @@ test("starting a new check closes the previous anonymous session", async ({ page
   expect(staleSessionResponse).toBe(404);
 });
 
+test("ending a session tells the user nothing changed and deletes its server state", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My laptop is on home Wi-Fi, but internet pages will not load.",
+  );
+  const startResponsePromise = page.waitForResponse(
+    (response) => response.url().endsWith("/api/diagnostic/start") && response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  const startPayload = await (await startResponsePromise).json() as {
+    supported: boolean;
+    view: { sessionId: string };
+  };
+  expect(startPayload.supported).toBe(true);
+
+  await page.getByRole("button", { name: "End this session" }).click();
+  await expect(page.getByText("Stopped by you", { exact: true })).toBeVisible();
+  await expect(page.getByText(/nothing has been changed automatically/i)).toBeVisible();
+
+  const staleSessionResponse = await page.evaluate(async (oldSessionId: string) => {
+    const response = await fetch("/api/diagnostic/answer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: oldSessionId, answer: "computer" }),
+    });
+    return response.status;
+  }, startPayload.view.sessionId);
+  expect(staleSessionResponse).toBe(404);
+});
+
 test("hostile HTML in a problem description is rendered as text", async ({ page }) => {
   const description =
     'My laptop is on home Wi-Fi, but internet pages will not load. <img src=x onerror="window.rootlyXss=true">';
