@@ -28,6 +28,17 @@ The initial audience is people without a technical background, seeking help with
 
 Requests outside the supported technical scope should receive a clear boundary response. High-consequence domains must not receive definitive diagnosis or individualized professional advice. Exact taxonomy, copy, and escalation paths require domain and safety review.
 
+## Current local-preview data flow
+
+These are observations about the local prototype, not a production privacy policy:
+
+- The browser sends the problem description and later answers to the app's API. The server keeps the diagnostic session, including its messages and evidence, in a process-local in-memory map keyed by a generated UUID. The browser keeps the active view in React memory; it does not use cookies, `localStorage`, or `sessionStorage` for the session.
+- The prototype uses a fixed mock provider. It does not send session content to an external AI service, and it does not write the session to a database.
+- API responses that contain a session view set `Cache-Control: no-store`. Explicitly ending a session or closing it when starting over removes it from the in-memory map.
+- Refreshing or closing the browser tab loses the browser's active session state but does not call the close endpoint. The server-side entry remains in memory until it is explicitly closed or the server process stops. There is no inactivity expiry or map-size limit in this preview.
+
+This behavior is suitable only for the local preview. It does not provide durable recovery, a production deletion guarantee, an expiry policy, or storage behavior for multiple application instances. Those require the open session-lifecycle decisions below before production implementation.
+
 ## Privacy decisions required before provider use or launch
 
 - Anonymous sessions are the first-version direction; session expiry, recovery, and deletion behavior still need definition.
