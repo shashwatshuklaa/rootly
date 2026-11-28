@@ -8,6 +8,8 @@ The diagnostic domain calls a provider-neutral interface for bounded tasks such 
 
 Conceptually, an adapter accepts a typed task and returns a normalized result plus safe operational metadata (provider/model identifier, latency, token or usage count if available, and a request correlation ID). It must not return executable authority.
 
+In the local prototype, the start route treats the adapter result as untrusted and checks that the opening message and question are non-empty strings before creating a session. Malformed output or a rejected call returns a generic retryable error. This is only a shape check for the opening turn; no external provider is connected, and output-size, timeout, retry, and spending limits remain open.
+
 ## Controls
 
 - Validate every response against a strict runtime schema (Zod is the leading candidate).
