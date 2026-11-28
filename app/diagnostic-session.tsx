@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import type { DiagnosticSessionView, SessionStatus } from "@/src/diagnostic/contracts";
+import type {
+  Choice,
+  DiagnosticPrompt,
+  DiagnosticSessionView,
+  HypothesisView,
+  PromptId,
+  SessionMessage,
+  SessionStatus,
+} from "@/src/diagnostic/contracts";
 
 type StartResult =
   | { supported: false; message: string }
@@ -19,16 +27,83 @@ const statusLabel: Record<SessionStatus, string> = {
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+const promptIds: PromptId[] = [
+  "device_type",
+  "first_phone_consent",
+  "first_online_test",
+  "comparison_available",
+  "comparison_device_type",
+  "comparison_phone_consent",
+  "comparison_online_test",
+  "wifi_toggle_phone_consent",
+  "wifi_toggle_step",
+  "wifi_verify_phone_consent",
+  "wifi_verify_test",
+  "provider_outage",
+  "router_status",
+  "router_restart_confirmation",
+  "router_restart_step",
+  "router_verify_phone_consent",
+  "router_verify_test",
+];
+
+function isSessionStatus(value: unknown): value is SessionStatus {
+  return (
+    typeof value === "string" &&
+    ["active", "resolved_reported", "unresolved", "stopped", "unsupported"].includes(value)
+  );
+}
+
+function isSessionMessage(value: unknown): value is SessionMessage {
+  return (
+    isRecord(value) &&
+    typeof value.id === "number" &&
+    (value.role === "assistant" || value.role === "user") &&
+    typeof value.content === "string"
+  );
+}
+
+function isHypothesis(value: unknown): value is HypothesisView {
+  return (
+    isRecord(value) &&
+    typeof value.name === "string" &&
+    typeof value.status === "string" &&
+    ["still possible", "more likely", "less likely"].includes(value.status) &&
+    typeof value.reason === "string"
+  );
+}
+
+function isChoice(value: unknown): value is Choice {
+  return isRecord(value) && typeof value.value === "string" && typeof value.label === "string";
+}
+
+function isPrompt(value: unknown): value is DiagnosticPrompt {
+  return (
+    isRecord(value) &&
+    promptIds.includes(value.id as PromptId) &&
+    typeof value.question === "string" &&
+    Array.isArray(value.choices) &&
+    value.choices.every(isChoice) &&
+    (value.lead === undefined || typeof value.lead === "string") &&
+    (value.riskExplanation === undefined || typeof value.riskExplanation === "string") &&
+    (value.instruction === undefined || typeof value.instruction === "string")
+  );
 }
 
 function isDiagnosticSessionView(value: unknown): value is DiagnosticSessionView {
   return (
     isRecord(value) &&
+    typeof value.sessionId === "string" &&
     typeof value.journeyName === "string" &&
-    typeof value.status === "string" &&
+    isSessionStatus(value.status) &&
     Array.isArray(value.messages) &&
+    value.messages.every(isSessionMessage) &&
     Array.isArray(value.hypotheses) &&
+    value.hypotheses.every(isHypothesis) &&
+    (value.prompt === undefined || isPrompt(value.prompt)) &&
     typeof value.canGoBack === "boolean"
   );
 }

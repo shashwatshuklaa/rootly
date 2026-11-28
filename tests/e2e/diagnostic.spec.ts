@@ -224,6 +224,48 @@ test("ending a session tells the user nothing changed and deletes its server sta
   expect(staleSessionResponse).toBe(404);
 });
 
+test("malformed session data from the API fails safely instead of crashing the page", async ({ page }) => {
+  const malformedViews = [
+    {
+      sessionId: "test-session",
+      journeyName: "Home Wi-Fi connected, no internet",
+      status: "active",
+      messages: [null],
+      hypotheses: [],
+      canGoBack: false,
+    },
+    {
+      sessionId: "test-session",
+      journeyName: "Home Wi-Fi connected, no internet",
+      status: { toString: "not a status string" },
+      messages: [],
+      hypotheses: [],
+      canGoBack: false,
+    },
+  ];
+  let responseIndex = 0;
+  await page.route("**/api/diagnostic/start", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ supported: true, view: malformedViews[responseIndex++] }),
+    });
+  });
+
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My laptop is on home Wi-Fi, but internet pages will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+
+  await expect(page.locator(".form-error")).toContainText(/couldn’t start just now/i);
+  await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
+
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  await expect(page.locator(".form-error")).toContainText(/couldn’t start just now/i);
+  await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
+});
+
 test("hostile HTML in a problem description is rendered as text", async ({ page }) => {
   const description =
     'My laptop is on home Wi-Fi, but internet pages will not load. <img src=x onerror="window.rootlyXss=true">';
