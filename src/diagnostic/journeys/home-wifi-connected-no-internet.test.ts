@@ -97,6 +97,17 @@ describe("home Wi-Fi connected, no internet journey", () => {
     expect(session.prompt?.id).not.toMatch(/online_test/);
   });
 
+  it("records an unclear comparison device as unknown instead of testing it online", () => {
+    const session = start("computer");
+    choose(session, "fails");
+    choose(session, "available");
+    choose(session, "unsure");
+
+    expectPrompt(session, "provider_outage");
+    expect(session.evidence.comparison).toBe("unknown");
+    expect(session.prompt?.lead).toMatch(/skip an online test because the device type is unclear/i);
+  });
+
   it("does not suggest a router restart when another service already works", () => {
     const session = start("computer");
     const finalView = choose(session, "works");
