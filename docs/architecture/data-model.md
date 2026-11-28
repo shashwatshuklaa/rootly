@@ -34,4 +34,4 @@ Relationships should be constrained with foreign keys and transactions where one
 
 ## Open choices
 
-ORM and migration workflow (Prisma vs Drizzle), anonymous-session access and recovery design, retention periods, content encryption/key management, export format, and deletion behavior for backups need design review before implementation. Binary file storage is excluded from the initial text-only scope.
+ORM and migration workflow (Prisma vs Drizzle), anonymous-session access and recovery design, retention periods, content encryption/key management, export format, and deletion behavior for backups need design review before persistence implementation. Binary file storage is excluded from the initial text-only scope.
