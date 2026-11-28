@@ -84,14 +84,17 @@ describe("home Wi-Fi connected, no internet journey", () => {
     expect(session.evidence.comparison).toBe("fails");
   });
 
-  it("skips online testing when the user is unsure what kind of device they have", () => {
+  it.each([
+    { label: "something else", answer: "other" },
+    { label: "not sure", answer: "unsure" },
+  ])("skips online testing when the user selects $label for the device type", ({ answer }) => {
     const session = createWifiJourneySession(
       "test-session",
       "My device is connected to home Wi-Fi, but pages will not load.",
       opening,
     );
 
-    choose(session, "unsure");
+    choose(session, answer);
 
     const comparisonPrompt = expectPrompt(session, "comparison_available");
     expect(comparisonPrompt.lead).toMatch(/skip the online test because we couldn’t confirm this device is free of mobile-data charges/i);
