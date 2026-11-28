@@ -141,6 +141,7 @@ Confirmation to consider a recommendation is not proof that the user performed i
 
 | Case | Expected behavior |
 |---|---|
+| The user says, “WiFi is connected, but no websites load.” | Recognize this as the supported home Wi-Fi issue and begin with the device-type question. |
 | One website fails, but another familiar site works on the same device and Wi-Fi | Treat a site-specific issue as more likely; do not restart or reset the router. |
 | One phone fails, another device works on the same Wi-Fi | Follow the device-specific branch. Explain possible cellular charges before a Wi-Fi toggle; skip if the user cannot confirm safe handling. |
 | The user is unsure about possible cellular charges while Wi-Fi is on | Skip the phone-based online test. Use a safe non-phone comparison or router/provider observations if available; otherwise state the cause is still uncertain. Do not ask the user to find or change settings. |
