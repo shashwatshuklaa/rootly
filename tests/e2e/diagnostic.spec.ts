@@ -1,0 +1,100 @@
+import { resolve } from "node:path";
+import { expect, test } from "@playwright/test";
+
+const axeScriptPath = resolve(process.cwd(), "node_modules/axe-core/axe.js");
+
+async function expectNoAccessibilityViolations(page: import("@playwright/test").Page) {
+  await page.addScriptTag({ path: axeScriptPath });
+  const report = await page.evaluate(async () => {
+    type AxeGlobal = {
+      run: (
+        context: Document,
+        options: { runOnly: { type: "tag"; values: string[] } },
+      ) => Promise<{
+        violations: {
+          id: string;
+          impact: string | null;
+          help: string;
+          nodes: { target: string[]; failureSummary?: string; any?: { data?: unknown; message?: string }[] }[];
+        }[];
+      }>;
+    };
+    const axe = (window as unknown as { axe?: AxeGlobal }).axe;
+    if (!axe) throw new Error("The axe accessibility checker did not load.");
+    return axe.run(document, {
+      runOnly: {
+        type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+      },
+    });
+  });
+
+  expect(
+    report.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      help: violation.help,
+      nodes: violation.nodes.map((node) => ({
+        target: node.target,
+        failureSummary: node.failureSummary,
+        checks: node.any?.map((check) => ({ data: check.data, message: check.message })),
+      })),
+    })),
+  ).toEqual([]);
+}
+
+test("landing page and phone consent screen pass automated accessibility rules", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Let’s figure it out, one step at a time." })).toBeVisible();
+  await expectNoAccessibilityViolations(page);
+
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My phone is on home Wi-Fi, but internet pages will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  await page.getByRole("button", { name: "A phone" }).click();
+
+  await expect(page.getByText(/mobile data charges may apply/i)).toBeVisible();
+  await expectNoAccessibilityViolations(page);
+  await page.getByRole("button", { name: "Skip it; I’m unsure or don’t agree" }).click();
+  await expect(page.getByRole("button", { name: "Yes, I have one" })).toBeVisible();
+});
+
+test("mobile landing page fits the viewport and passes automated accessibility rules", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Let’s figure it out, one step at a time." })).toBeVisible();
+  await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
+  const pageWidths = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(pageWidths.document).toBeLessThanOrEqual(pageWidths.viewport);
+  await expectNoAccessibilityViolations(page);
+});
+
+test("keyboard users can complete the computer reconnect journey one step at a time", async ({ page }) => {
+  await page.goto("/");
+  const description = page.getByLabel("Describe the problem in your own words");
+  await description.focus();
+  await page.keyboard.insertText("My laptop is on home Wi-Fi, but internet pages will not load.");
+  await page.keyboard.press("Tab");
+  const startButton = page.getByRole("button", { name: "Start this guided check" });
+  await expect(startButton).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  const computerButton = page.getByRole("button", { name: "A computer" });
+  await computerButton.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "It still didn’t open" }).click();
+  await page.getByRole("button", { name: "Yes, I have one" }).click();
+  await page.getByRole("button", { name: "A computer" }).click();
+  await page.getByRole("button", { name: "It opened" }).click();
+  await expect(page.getByText("Were you able to turn Wi-Fi off and back on once?")).toBeVisible();
+  await page.getByRole("button", { name: "Yes, I did that" }).click();
+  await page.getByRole("button", { name: "It opened" }).click();
+
+  await expect(page.getByText("You report it’s working", { exact: true })).toBeVisible();
+  await expect(page.getByText(/doesn’t prove what caused the problem/i)).toBeVisible();
+});

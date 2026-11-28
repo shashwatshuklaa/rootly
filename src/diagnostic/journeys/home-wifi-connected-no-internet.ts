@@ -271,10 +271,16 @@ function checkComparisonType(session: WifiJourneySession, value: string) {
 export function isHomeWifiNoInternet(description: string) {
   const mentionsWifi = /\bwi[\s-]?fi\b|\bwireless\b/i.test(description);
   const describesNoAccess =
-    /\bno internet\b|\bwithout internet\b|\bno connection\b|\boffline\b|\bnothing (?:loads|opens)\b|\bcan't get online\b|\bcannot get online\b|\bunable to (?:connect|get online)\b/i.test(
+    /\bno internet\b|\bwithout internet\b|\bno connection\b|\boffline\b|\bnothing (?:loads|opens)\b|\bcan't get online\b|\bcannot get online\b|\bunable to get online\b/i.test(
       description,
     ) ||
-    /\b(?:can't|cannot|won't|unable to)\b.{0,35}\b(?:load|open|connect|access|go online|get online)\b/i.test(
+    /\b(?:can['’]t|cannot|won['’]t|will not|doesn['’]t|does not|don['’]t|do not|isn['’]t|is not|aren['’]t|are not|unable to)\b.{0,45}\b(?:load(?:ing)?|open(?:ing)?|access|go online|get online|work(?:ing)?|browse)\b/i.test(
+      description,
+    ) ||
+    /\b(?:can['’]t|cannot|won['’]t|will not|unable to)\b.{0,35}\bconnect(?:ing)?\b.{0,20}\b(?:to\s+)?(?:the\s+)?(?:internet|online)\b/i.test(
+      description,
+    ) ||
+    /\b(?:internet|websites?|pages?)\b.{0,25}\b(?:doesn['’]t|does not|isn['’]t|is not|aren['’]t|are not|won['’]t|will not)\b.{0,15}\b(?:load|open|work|connect)\b/i.test(
       description,
     );
 

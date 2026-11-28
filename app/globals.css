@@ -294,7 +294,7 @@ h1 {
   flex: 0 0 auto;
   border-radius: 999px;
   background: #f0f2ed;
-  color: #657268;
+  color: #46534a;
   font-size: 10px;
   font-weight: 700;
   padding: 6px 9px;
@@ -347,7 +347,7 @@ h1 {
 .message-label {
   display: block;
   margin-bottom: 5px;
-  color: #7a887c;
+  color: #58685b;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .045em;
@@ -454,7 +454,7 @@ h1 {
   letter-spacing: -.015em;
 }
 .not-diagnosis {
-  color: #8a958b;
+  color: #606b61;
   font-size: 9px;
   text-align: right;
 }
@@ -481,13 +481,13 @@ h1 {
 }
 .hypothesis-title span {
   flex: 0 0 auto;
-  color: #718275;
+  color: #526453;
   font-size: 9px;
   text-transform: capitalize;
 }
 .hypothesis-panel li p {
   margin-bottom: 0;
-  color: #758077;
+  color: #55645a;
   font-size: 10px;
   line-height: 1.5;
 }

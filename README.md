@@ -15,6 +15,10 @@ npm run dev
 
 Open `http://localhost:3000`. Enter a description of the supported Wi-Fi issue to walk through its questions, safe checks, confirmation gates, and outcome summary. Other issue types receive a clear notice that they are not part of this first preview. Use fictional details; sessions remain in temporary server memory until you end them, start a new check, or restart the dev server.
 
+Run `npm test` to check the deterministic Wi-Fi journey scenarios.
+
+For browser and accessibility checks, install Playwright's Chromium once with `npx playwright install chromium --only-shell`, then run `npm run test:e2e`.
+
 ## Start here
 
 - [Product vision and requirements](docs/product/vision-and-requirements.md)

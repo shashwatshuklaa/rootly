@@ -5,7 +5,7 @@ export default function HomePage() {
   return (
     <main className="page-shell">
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="Rootly home">
+        <Link className="brand" href="/">
           <span className="brand-mark" aria-hidden="true">
             r
           </span>

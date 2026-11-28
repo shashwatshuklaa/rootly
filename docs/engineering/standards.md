@@ -1,6 +1,6 @@
 # Engineering standards
 
-**Status:** Baseline for implementation. The local app, TypeScript, and ESLint are configured; CI and automated tests are not yet configured.
+**Status:** Baseline for implementation. The local app, TypeScript, ESLint, Vitest, and Playwright suites are configured. Lint, type checking, tests, browser/accessibility checks, and the production build passed locally on 2026-11-29. A GitHub Actions workflow runs the same checks; its first remote run remains pending.
 
 ## Code and design
 
