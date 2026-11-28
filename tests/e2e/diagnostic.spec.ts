@@ -266,6 +266,28 @@ test("malformed session data from the API fails safely instead of crashing the p
   await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
 });
 
+test("router restart interruption risk is explained before the user chooses", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My laptop is on home Wi-Fi, but internet pages will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  await page.getByRole("button", { name: "A computer" }).click();
+  await page.getByRole("button", { name: "It still didn’t open" }).click();
+  await page.getByRole("button", { name: "No", exact: true }).click();
+  await page.getByRole("button", { name: "No", exact: true }).click();
+  await page.getByRole("button", { name: "Yes, it’s off or red" }).click();
+
+  const restartPrompt = page.locator(".current-prompt");
+  await expect(restartPrompt.locator(".risk-note")).toContainText(/temporarily disconnects every device/i);
+  await expect(restartPrompt.locator(".risk-note")).toContainText(/safety or security equipment/i);
+  await expect(page.getByRole("button", { name: "Yes, I manage it and now is a good time" })).toBeVisible();
+  await expectNoAccessibilityViolations(page);
+
+  await page.getByRole("button", { name: "No, I’m unsure, or I’d rather skip" }).click();
+  await expect(page.getByText("Still unresolved", { exact: true })).toBeVisible();
+});
+
 test("hostile HTML in a problem description is rendered as text", async ({ page }) => {
   const description =
     'My laptop is on home Wi-Fi, but internet pages will not load. <img src=x onerror="window.rootlyXss=true">';
