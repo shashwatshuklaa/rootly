@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type {
   Choice,
@@ -140,6 +140,19 @@ export default function DiagnosticSession() {
   const [unsupportedMessage, setUnsupportedMessage] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const promptQuestionRef = useRef<HTMLParagraphElement>(null);
+  const retryDescriptionRef = useRef<HTMLButtonElement>(null);
+  const newCheckRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (unsupportedMessage) {
+      retryDescriptionRef.current?.focus();
+    } else if (view?.status && view.status !== "active") {
+      newCheckRef.current?.focus();
+    } else if (view?.prompt) {
+      promptQuestionRef.current?.focus();
+    }
+  }, [unsupportedMessage, view]);
 
   async function handleStart(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -261,7 +274,7 @@ export default function DiagnosticSession() {
       {unsupportedMessage ? (
         <div className="unsupported-panel" role="status">
           <p>{unsupportedMessage}</p>
-          <button className="text-button" type="button" onClick={startOver}>
+          <button className="text-button" type="button" onClick={startOver} ref={retryDescriptionRef}>
             Try another description
           </button>
         </div>
@@ -308,7 +321,9 @@ export default function DiagnosticSession() {
                       <p>{view.prompt.instruction}</p>
                     </div>
                   ) : null}
-                  <p className="prompt-question">{view.prompt.question}</p>
+                  <p className="prompt-question" tabIndex={-1} ref={promptQuestionRef}>
+                    {view.prompt.question}
+                  </p>
                   <div className="choice-list">
                     {view.prompt.choices.map((choice) => (
                       <button
@@ -366,7 +381,12 @@ export default function DiagnosticSession() {
                   Change my previous answer
                 </button>
               ) : null}
-              <button className="start-button restart-button" type="button" onClick={startOver}>
+              <button
+                className="start-button restart-button"
+                type="button"
+                onClick={startOver}
+                ref={newCheckRef}
+              >
                 Start a new check <span aria-hidden="true">→</span>
               </button>
             </div>

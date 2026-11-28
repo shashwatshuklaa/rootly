@@ -116,7 +116,9 @@ test("an unsupported printer issue receives a clear preview boundary", async ({ 
   await expect(status).toContainText(/currently guides one example/i);
   await expect(status).toContainText(/does not yet diagnose other issue types/i);
   await expectNoAccessibilityViolations(page);
-  await page.getByRole("button", { name: "Try another description" }).click();
+  const tryAnotherDescription = page.getByRole("button", { name: "Try another description" });
+  await expect(tryAnotherDescription).toBeFocused();
+  await tryAnotherDescription.click();
   await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
 });
 
@@ -435,7 +437,14 @@ test("keyboard users can complete the computer reconnect journey one step at a t
   const computerButton = page.getByRole("button", { name: "A computer" });
   await computerButton.focus();
   await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "It still didn’t open" }).click();
+  const firstQuestion = page.getByText("What happened?", { exact: true });
+  await expect(firstQuestion).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "It opened" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  const firstCheckButton = page.getByRole("button", { name: "It still didn’t open" });
+  await expect(firstCheckButton).toBeFocused();
+  await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Yes, I have one" }).click();
   await page.getByRole("button", { name: "A computer" }).click();
   await page.getByRole("button", { name: "It opened" }).click();
@@ -445,5 +454,6 @@ test("keyboard users can complete the computer reconnect journey one step at a t
 
   await expect(page.getByText("You report it’s working", { exact: true })).toBeVisible();
   await expect(page.getByText(/doesn’t prove what caused the problem/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start a new check" })).toBeFocused();
   await expectNoAccessibilityViolations(page);
 });
