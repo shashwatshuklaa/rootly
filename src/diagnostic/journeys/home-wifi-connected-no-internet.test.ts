@@ -146,6 +146,31 @@ describe("home Wi-Fi connected, no internet journey", () => {
     expect(session.messages.at(-1)?.content).toMatch(/avoid router changes/i);
   });
 
+  it("keeps all causes uncertain when the available checks are inconclusive", () => {
+    const session = start("computer");
+    choose(session, "unknown");
+    choose(session, "unsure");
+    choose(session, "unsure");
+    choose(session, "unknown");
+    const finalView = choose(session, "skip");
+
+    expect(session.status).toBe("unresolved");
+    expect(session.evidence.firstService).toBe("unknown");
+    expect(session.evidence.comparison).toBe("unknown");
+    expect(session.evidence.outageNotice).toBe("unsure");
+    expect(session.evidence.routerLight).toBe("unknown");
+    expect(session.prompt).toBeUndefined();
+    expect(finalView.hypotheses.map((hypothesis) => hypothesis.status)).toEqual([
+      "still possible",
+      "still possible",
+      "still possible",
+      "still possible",
+    ]);
+    expect(session.messages.at(-1)?.content).toMatch(/remains possible/i);
+    expect(session.messages.at(-1)?.content).not.toMatch(/confirmed cause/i);
+    expect(session.messages.at(-1)?.content).toMatch(/check any price before agreeing/i);
+  });
+
   it("keeps the router restart and phone verification checks behind their separate gates", () => {
     const session = start("phone");
     choose(session, "agree");
