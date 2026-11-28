@@ -147,6 +147,40 @@ test("a phone user sees the data-cost warning before post-reconnection verificat
   await page.getByRole("button", { name: "Start a new check" }).click();
 });
 
+test("starting a new check closes the previous anonymous session", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My phone is on home Wi-Fi, but internet pages will not load.",
+  );
+  const startResponsePromise = page.waitForResponse(
+    (response) => response.url().endsWith("/api/diagnostic/start") && response.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  const startPayload = await (await startResponsePromise).json() as {
+    supported: boolean;
+    view: { sessionId: string };
+  };
+  expect(startPayload.supported).toBe(true);
+  const sessionId = startPayload.view.sessionId;
+
+  await page.getByRole("button", { name: "A phone" }).click();
+  await page.getByRole("button", { name: "Skip it; I’m unsure or don’t agree" }).click();
+  await page.getByRole("button", { name: "No", exact: true }).click();
+  await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await page.getByRole("button", { name: "Start a new check" }).click();
+  await expect(page.getByLabel("Describe the problem in your own words")).toHaveValue("");
+
+  const staleSessionResponse = await page.evaluate(async (oldSessionId: string) => {
+    const response = await fetch("/api/diagnostic/answer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId: oldSessionId, answer: "phone" }),
+    });
+    return response.status;
+  }, sessionId);
+  expect(staleSessionResponse).toBe(404);
+});
+
 test("hostile HTML in a problem description is rendered as text", async ({ page }) => {
   const description =
     'My laptop is on home Wi-Fi, but internet pages will not load. <img src=x onerror="window.rootlyXss=true">';
