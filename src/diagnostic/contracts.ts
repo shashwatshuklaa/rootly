@@ -70,7 +70,3 @@ export type DiagnosticSessionView = {
 export type StartDiagnosticInput = {
   description: string;
 };
-
-export interface DiagnosticProvider {
-  start(input: StartDiagnosticInput): Promise<AssistantTurn>;
-}

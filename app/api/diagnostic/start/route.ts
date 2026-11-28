@@ -5,6 +5,7 @@ import {
   isHomeWifiNoInternet,
   viewWifiJourney,
 } from "@/src/diagnostic/journeys/home-wifi-connected-no-internet";
+import { parseAssistantTurn } from "@/src/diagnostic/provider";
 import { readJsonBody } from "@/src/diagnostic/read-json-body";
 import { saveSession } from "@/src/diagnostic/session-store";
 
@@ -37,7 +38,24 @@ export async function POST(request: Request) {
     });
   }
 
-  const opening = await mockDiagnosticProvider.start({ description });
+  let providerOutput: unknown;
+  try {
+    providerOutput = await mockDiagnosticProvider.start({ description });
+  } catch {
+    return Response.json(
+      { error: "We couldn’t start a check just now. Please try again." },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const opening = parseAssistantTurn(providerOutput);
+  if (!opening) {
+    return Response.json(
+      { error: "We couldn’t start a check just now. Please try again." },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const session = createWifiJourneySession(randomUUID(), description, opening);
   saveSession(session);
 
