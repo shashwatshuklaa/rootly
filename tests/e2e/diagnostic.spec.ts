@@ -65,6 +65,19 @@ test("landing page and phone consent screen pass automated accessibility rules",
   await expectNoAccessibilityViolations(page);
   await page.getByRole("button", { name: "Skip it; I’m unsure or don’t agree" }).click();
   await expect(page.getByRole("button", { name: "Yes, I have one" })).toBeVisible();
+  await page.getByRole("button", { name: "No", exact: true }).click();
+  await page.getByRole("button", { name: "I don’t know", exact: true }).click();
+  await page.getByRole("button", { name: "I can’t tell or can’t check" }).click();
+  await page.getByRole("button", { name: "No, I’m unsure, or I’d rather skip" }).click();
+
+  await expect(page.getByText("Still unresolved", { exact: true })).toBeVisible();
+  await expect(page.getByText(/safe checks haven’t restored or confirmed the connection/i)).toBeVisible();
+  const finalPageWidths = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }));
+  expect(finalPageWidths.document).toBeLessThanOrEqual(finalPageWidths.viewport);
+  await expectNoAccessibilityViolations(page);
 });
 
 test("mobile landing page fits the viewport and passes automated accessibility rules", async ({ page }) => {
