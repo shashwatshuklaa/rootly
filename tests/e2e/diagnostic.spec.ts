@@ -46,6 +46,7 @@ async function expectNoAccessibilityViolations(page: import("@playwright/test").
 test("landing page and phone consent screen pass automated accessibility rules", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Let’s figure it out, one step at a time." })).toBeVisible();
+  await expect(page.getByText(/closing this tab loses your place, but the server copy may remain/i)).toBeVisible();
   await expectNoAccessibilityViolations(page);
 
   await page.getByLabel("Describe the problem in your own words").fill(

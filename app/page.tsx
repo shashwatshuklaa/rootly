@@ -41,9 +41,10 @@ export default function HomePage() {
           </div>
           <DiagnosticSession />
           <p className="privacy-note">
-            Local preview only. Sessions stay in temporary server memory until you end them,
-            start a new check, or restart the app; they are not saved to a database or sent
-            to an AI provider. Use fictional details.
+            Local preview. Session details stay temporarily in server memory; they are not
+            saved to a database or sent to an AI provider. Use fictional details. Refreshing
+            or closing this tab loses your place, but the server copy may remain until you
+            end the session or restart the app.
           </p>
         </div>
       </section>
