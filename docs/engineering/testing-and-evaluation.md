@@ -19,7 +19,7 @@ Vitest is configured for deterministic unit and scenario tests; run the suite wi
 
 **Date:** 2026-11-29
 
-**Results:** `npm test` passed (37 tests); `npm run test:e2e` passed (8 desktop Chromium tests and 1 Android phone-emulation test); `npm run lint` and `npx tsc --noEmit` passed. An earlier `npm run build` passed, but the latest rerun failed when Turbopack could not create a subprocess/bind a port (`Operation not permitted`), including outside the restricted sandbox; this does not establish whether the source builds in a normal environment. The GitHub Actions workflow YAML parsed successfully and `git diff --check` reported no whitespace errors. These local checks do not verify the remote GitHub Actions environment.
+**Results:** `npm test` passed (37 tests); `npm run test:e2e` passed (8 desktop Chromium tests and 1 Android phone-emulation test); `npm run lint` and `npx tsc --noEmit` passed. `npx next build --webpack` passed and generated all routes. The default `npm run build` (Turbopack) failed on this host when Turbopack could not create a subprocess/bind a port (`Operation not permitted`), including outside the restricted sandbox. The Webpack build verifies production compilation; the Turbopack host limitation remains unresolved. The GitHub Actions workflow YAML parsed successfully and `git diff --check` reported no whitespace errors. These local checks do not verify the remote GitHub Actions environment.
 
 ## Evaluation set
 
