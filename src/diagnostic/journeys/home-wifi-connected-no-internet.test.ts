@@ -259,4 +259,16 @@ describe("home Wi-Fi connected, no internet journey", () => {
     expect(previousView.prompt?.id).toBe("device_type");
     expect(session.evidence.firstService).toBeUndefined();
   });
+
+  it("keeps the phone data-cost consent gate when the user goes back from an online test", () => {
+    const session = start("phone");
+    choose(session, "agree");
+    expectPrompt(session, "first_online_test");
+
+    const previousView = goBackWifiJourney(session);
+
+    expect(previousView.prompt?.id).toBe("first_phone_consent");
+    expect(previousView.prompt?.riskExplanation).toMatch(/mobile data charges may apply/i);
+    expect(previousView.prompt?.choices.map((choice) => choice.value)).toEqual(["agree", "skip"]);
+  });
 });
