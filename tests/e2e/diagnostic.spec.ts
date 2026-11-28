@@ -165,4 +165,5 @@ test("keyboard users can complete the computer reconnect journey one step at a t
 
   await expect(page.getByText("You report it’s working", { exact: true })).toBeVisible();
   await expect(page.getByText(/doesn’t prove what caused the problem/i)).toBeVisible();
+  await expectNoAccessibilityViolations(page);
 });
