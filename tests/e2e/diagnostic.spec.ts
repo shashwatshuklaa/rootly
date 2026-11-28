@@ -111,6 +111,21 @@ test("mobile device emulation presents phone consent before an online test", asy
   await expect(page.getByRole("button", { name: "Yes, I have one" })).toBeVisible();
 });
 
+test("an unsure device type skips the online test and its possible data charges", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My device is connected to home Wi-Fi, but pages will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  await page.getByRole("button", { name: "I’m not sure", exact: true }).click();
+
+  await expect(page.getByText(/skip the online test because we couldn’t confirm this device is free of mobile-data charges/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: "It opened" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "It still didn’t open" })).toHaveCount(0);
+  await expectNoAccessibilityViolations(page);
+  await page.getByRole("button", { name: "End this session" }).click();
+});
+
 test("a second phone online test shows the cellular-data warning before choices", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Describe the problem in your own words").fill(
