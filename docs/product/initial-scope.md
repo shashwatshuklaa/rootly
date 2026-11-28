@@ -14,7 +14,7 @@
 - Start with safe, reversible recommendations. Before recommending a step that could delete data, weaken security, or cost money, explain the risk and ask the user to confirm.
 - Backend-controlled AI access; model output is validated before it can affect session state.
 
-The initial problem area is set, but the first issue family to implement within it remains open. Internet connectivity, device setup, and common phone or computer problems are examples in scope, not a priority order.
+The first detailed documented journey is [a device connected to home Wi-Fi with no internet](journeys/home-wifi-connected-no-internet.md). This documents one case; the first issue family to implement and the order of other cases remain open. Internet connectivity, device setup, and common phone or computer problems are in scope, not an approved priority order.
 
 ## Explicitly outside the initial release
 
