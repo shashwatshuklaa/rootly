@@ -18,6 +18,12 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+      grepInvert: /mobile device emulation/,
+    },
+    {
+      name: "mobile-chromium",
+      use: { ...devices["Pixel 7"] },
+      grep: /mobile device emulation/,
     },
   ],
   webServer: {
