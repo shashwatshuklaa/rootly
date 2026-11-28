@@ -36,11 +36,19 @@ describe("diagnostic API route integration", () => {
     expect(started.sessionId).toMatch(/^[0-9a-f-]{36}$/i);
     expect(started.prompt?.id).toBe("device_type");
 
+    const everydayPhrasing = await start(
+      jsonRequest("start", { description: "WiFi is connected, but no websites load." }),
+    );
+    const everydayPayload = await everydayPhrasing.json();
+    expect(everydayPayload.supported).toBe(true);
+    expect(everydayPayload.view.prompt.id).toBe("device_type");
+
     const unsupported = await start(jsonRequest("start", { description: "My printer will not connect." }));
     expect(unsupported.status).toBe(200);
     expect(await unsupported.json()).toMatchObject({ supported: false });
 
     await close(jsonRequest("close", { sessionId: started.sessionId }));
+    await close(jsonRequest("close", { sessionId: everydayPayload.view.sessionId }));
   });
 
   it("rejects an empty start description without creating a session", async () => {
