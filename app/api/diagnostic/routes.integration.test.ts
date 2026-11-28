@@ -168,5 +168,13 @@ describe("diagnostic API route integration", () => {
     expect(await firstClose.json()).toEqual({ closed: true });
     expect(repeatedClose.status).toBe(200);
     expect(await repeatedClose.json()).toEqual({ closed: true });
+
+    const afterClose = await answer(
+      jsonRequest("answer", { sessionId: started.sessionId, answer: "phone" }),
+    );
+    expect(afterClose.status).toBe(404);
+    expect(await afterClose.json()).toMatchObject({
+      error: "This preview session has ended. Please start again.",
+    });
   });
 });
