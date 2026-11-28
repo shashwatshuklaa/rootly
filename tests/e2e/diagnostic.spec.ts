@@ -126,6 +126,25 @@ test("an unsure device type skips the online test and its possible data charges"
   await page.getByRole("button", { name: "End this session" }).click();
 });
 
+test("an unclear comparison-device type skips its online test", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My laptop is connected to home Wi-Fi, but pages will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  await page.getByRole("button", { name: "A computer" }).click();
+  await page.getByRole("button", { name: "It still didn’t open" }).click();
+  await page.getByRole("button", { name: "Yes, I have one" }).click();
+  await page.getByRole("button", { name: "I’m not sure", exact: true }).click();
+
+  await expect(page.getByText(/we’ll skip an online test because the device type is unclear/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: "It opened" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "It still didn’t open" })).toHaveCount(0);
+  await expect(page.getByText("Have you already seen an outage message from your internet provider?", { exact: true })).toBeVisible();
+  await expectNoAccessibilityViolations(page);
+  await page.getByRole("button", { name: "End this session" }).click();
+});
+
 test("a second phone online test shows the cellular-data warning before choices", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Describe the problem in your own words").fill(
