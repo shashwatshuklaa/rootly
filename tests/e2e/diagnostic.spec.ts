@@ -52,6 +52,12 @@ test("landing page and phone consent screen pass automated accessibility rules",
     "My phone is on home Wi-Fi, but internet pages will not load.",
   );
   await page.getByRole("button", { name: "Start this guided check" }).click();
+  const browserStorage = await page.evaluate(() => ({
+    cookies: document.cookie,
+    localStorageEntries: localStorage.length,
+    sessionStorageEntries: sessionStorage.length,
+  }));
+  expect(browserStorage).toEqual({ cookies: "", localStorageEntries: 0, sessionStorageEntries: 0 });
   await page.getByRole("button", { name: "A phone" }).click();
 
   await expect(page.getByText(/mobile data charges may apply/i)).toBeVisible();
