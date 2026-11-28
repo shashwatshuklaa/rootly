@@ -80,6 +80,18 @@ test("mobile landing page fits the viewport and passes automated accessibility r
   await expectNoAccessibilityViolations(page);
 });
 
+test("hostile HTML in a problem description is rendered as text", async ({ page }) => {
+  const description =
+    'My laptop is on home Wi-Fi, but internet pages will not load. <img src=x onerror="window.rootlyXss=true">';
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(description);
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+
+  await expect(page.getByText(description, { exact: true })).toBeVisible();
+  await expect(page.locator(".message-user img")).toHaveCount(0);
+  expect(await page.evaluate(() => Boolean((window as Window & { rootlyXss?: boolean }).rootlyXss))).toBe(false);
+});
+
 test("keyboard users can complete the computer reconnect journey one step at a time", async ({ page }) => {
   await page.goto("/");
   const description = page.getByLabel("Describe the problem in your own words");
