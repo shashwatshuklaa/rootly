@@ -10,6 +10,7 @@ export function parseAssistantTurn(value: unknown): AssistantTurn | undefined {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
 
   const candidate = value as Record<string, unknown>;
+  if (Object.keys(candidate).some((key) => key !== "message" && key !== "question")) return undefined;
   if (
     typeof candidate.message !== "string" ||
     !candidate.message.trim() ||

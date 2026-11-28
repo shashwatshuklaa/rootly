@@ -19,7 +19,7 @@ Vitest is configured for deterministic unit and scenario tests; run the suite wi
 
 **Date:** 2026-11-29
 
-**Results:** `npm test` passed (36 tests); `npm run test:e2e` passed (8 desktop Chromium tests and 1 Android phone-emulation test); `npm run lint`, `npx tsc --noEmit`, and `npm run build` passed. The CI workflow YAML parsed successfully and `git diff --check` reported no whitespace errors. These local checks do not verify the remote GitHub Actions environment.
+**Results:** `npm test` passed (37 tests); `npm run test:e2e` passed (8 desktop Chromium tests and 1 Android phone-emulation test); `npm run lint`, `npx tsc --noEmit`, and an earlier `npm run build` passed. The latest build rerun failed when Turbopack could not create a subprocess/bind a port (`Operation not permitted`), including outside the restricted sandbox; this does not establish whether the source builds in a normal environment. The CI workflow YAML parsed successfully and `git diff --check` reported no whitespace errors. These local checks do not verify the remote GitHub Actions environment.
 
 ## Evaluation set
 

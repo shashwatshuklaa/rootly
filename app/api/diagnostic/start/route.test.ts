@@ -23,6 +23,7 @@ describe("POST /api/diagnostic/start provider boundary", () => {
     {},
     { message: "A safe introduction.", question: 42 },
     { message: "  ", question: "What device is affected?" },
+    { message: "A safe introduction.", question: "What device is affected?", toolCall: "execute" },
   ])("fails closed when the provider returns malformed output", async (providerOutput) => {
     vi.spyOn(mockDiagnosticProvider, "start").mockResolvedValue(providerOutput);
 
