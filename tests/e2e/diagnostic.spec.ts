@@ -115,6 +115,7 @@ test("an unsupported printer issue receives a clear preview boundary", async ({ 
   const status = page.getByRole("status");
   await expect(status).toContainText(/currently guides one example/i);
   await expect(status).toContainText(/does not yet diagnose other issue types/i);
+  await expectNoAccessibilityViolations(page);
   await page.getByRole("button", { name: "Try another description" }).click();
   await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
 });
