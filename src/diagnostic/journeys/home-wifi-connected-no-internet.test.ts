@@ -82,6 +82,17 @@ describe("home Wi-Fi connected, no internet journey", () => {
     expect(session.evidence.comparison).toBe("fails");
   });
 
+  it("does not suggest a router restart when another service already works", () => {
+    const session = start("computer");
+    const finalView = choose(session, "works");
+
+    expect(finalView.status).toBe("unresolved");
+    expect(finalView.prompt).toBeUndefined();
+    expect(session.evidence.firstService).toBe("works");
+    expect(finalView.messages.at(-1)?.content).toMatch(/a problem with the original app or website is more likely/i);
+    expect(finalView.messages.at(-1)?.content).toMatch(/no reason to restart the router/i);
+  });
+
   it("keeps the Wi-Fi toggle and verification separately gated, and unresolved if verification is skipped", () => {
     const session = start("phone");
     choose(session, "agree");
