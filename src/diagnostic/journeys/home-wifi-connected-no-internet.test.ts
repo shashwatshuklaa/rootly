@@ -102,6 +102,24 @@ describe("home Wi-Fi connected, no internet journey", () => {
     expect(finalView.messages.at(-1)?.content).toMatch(/doesn’t prove what caused the problem/i);
   });
 
+  it("ends safely when a phone user skips the optional Wi-Fi toggle", () => {
+    const session = start("phone");
+    choose(session, "agree");
+    choose(session, "fails");
+    choose(session, "available");
+    choose(session, "computer");
+    choose(session, "works");
+
+    const toggleConsent = expectPrompt(session, "wifi_toggle_phone_consent");
+    expect(toggleConsent.riskExplanation).toMatch(/mobile data and charges may apply/i);
+    const finalView = choose(session, "skip");
+
+    expect(finalView.status).toBe("unresolved");
+    expect(finalView.prompt).toBeUndefined();
+    expect(finalView.messages.at(-1)?.content).toMatch(/skipped any step that felt unsafe or unclear/i);
+    expect(finalView.messages.at(-1)?.content).toMatch(/does not recommend .*reset(?:ting)? network settings/i);
+  });
+
   it("explains the interruption and asks confirmation before a router restart", () => {
     const session = start("computer");
     choose(session, "fails");
