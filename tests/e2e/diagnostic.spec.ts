@@ -94,6 +94,17 @@ test("mobile landing page fits the viewport and passes automated accessibility r
   await expectNoAccessibilityViolations(page);
 });
 
+test("everyday no-websites phrasing enters the supported Wi-Fi journey", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "WiFi is connected, but no websites load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+
+  await expect(page.getByRole("heading", { name: "Home Wi-Fi connected, no internet" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "A phone" })).toBeVisible();
+});
+
 test("mobile device emulation presents phone consent before an online test", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Describe the problem in your own words").fill(
