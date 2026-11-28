@@ -49,6 +49,16 @@ This behavior is suitable only for the local preview. It does not provide durabl
 - User access, export, correction, deletion, and session-expiry behavior.
 - Launch geography, age policy, and applicable legal review.
 
+### Anonymous-session lifetime options (open; no option selected)
+
+| Option | User experience | Additional decision or work |
+|---|---|---|
+| Keep sessions temporary and non-resumable | Refreshing or closing the tab loses the session. The server copy needs a defined cleanup rule. | Decide how long server-side memory may retain an abandoned session and what event ends it. |
+| Expire after inactivity | An unfinished session is removed after a chosen idle period. Expiry alone does not let a user resume after a refresh. | Choose the idle period and define how the expiry is enforced and verified. |
+| Let users resume later | A user can return to an unfinished session after leaving the page. | Choose a persistent store and a safe recovery/access method, then define expiry, deletion, and recovery behavior for that stored data. |
+
+These are design options to review, not product decisions. The local prototype currently has no inactivity expiry and cannot resume a session after a refresh.
+
 ## References
 
 Use the [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) as a web security verification source and the [OWASP GenAI Security Project](https://genai.owasp.org/llm-top-10/) as an AI risk reference. These are inputs to threat modeling, not proof that a system is secure or legally compliant.
