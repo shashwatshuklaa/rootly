@@ -242,6 +242,23 @@ test("malformed session data from the API fails safely instead of crashing the p
       hypotheses: [],
       canGoBack: false,
     },
+    {
+      sessionId: "test-session",
+      journeyName: "Home Wi-Fi connected, no internet",
+      status: "active",
+      messages: [],
+      hypotheses: [null],
+      canGoBack: false,
+    },
+    {
+      sessionId: "test-session",
+      journeyName: "Home Wi-Fi connected, no internet",
+      status: "active",
+      messages: [],
+      hypotheses: [],
+      prompt: { id: "device_type", question: "What device?", choices: [null] },
+      canGoBack: false,
+    },
   ];
   let responseIndex = 0;
   await page.route("**/api/diagnostic/start", async (route) => {
