@@ -39,6 +39,8 @@ describe("home Wi-Fi connected, no internet journey", () => {
     expect(isHomeWifiNoInternet("My laptop is on home Wi-Fi, but internet pages will not load.")).toBe(true);
     expect(isHomeWifiNoInternet("My phone is connected to Wi-Fi but doesn't open any websites.")).toBe(true);
     expect(isHomeWifiNoInternet("The internet doesn't work on my connected Wi-Fi.")).toBe(true);
+    expect(isHomeWifiNoInternet("WiFi is connected, but no websites load.")).toBe(true);
+    expect(isHomeWifiNoInternet("My laptop is on Wi-Fi and none of the pages will open.")).toBe(true);
     expect(isHomeWifiNoInternet("My Wi-Fi is slow, but websites still load.")).toBe(false);
     expect(isHomeWifiNoInternet("My printer will not connect to Wi-Fi.")).toBe(false);
     expect(isHomeWifiNoInternet("My printer is unable to connect to Wi-Fi.")).toBe(false);
