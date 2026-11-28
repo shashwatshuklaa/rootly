@@ -105,6 +105,20 @@ test("everyday no-websites phrasing enters the supported Wi-Fi journey", async (
   await expect(page.getByRole("button", { name: "A phone" })).toBeVisible();
 });
 
+test("an unsupported printer issue receives a clear preview boundary", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My printer will not connect to Wi-Fi.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+
+  const status = page.getByRole("status");
+  await expect(status).toContainText(/currently guides one example/i);
+  await expect(status).toContainText(/does not yet diagnose other issue types/i);
+  await page.getByRole("button", { name: "Try another description" }).click();
+  await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
+});
+
 test("mobile device emulation presents phone consent before an online test", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Describe the problem in your own words").fill(
