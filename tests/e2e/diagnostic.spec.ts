@@ -401,6 +401,9 @@ test("an answer API error returns keyboard focus to the current question", async
 
   await expect(page.locator(".form-error")).toContainText(/couldn’t continue just now/i);
   await expect(page.getByText("What device is having the problem?", { exact: true })).toBeFocused();
+  await expect(
+    page.getByRole("group", { name: "What device is having the problem?" }),
+  ).toHaveAccessibleDescription(/couldn’t continue just now/i);
 });
 
 test("router restart interruption risk is explained before the user chooses", async ({ page }) => {

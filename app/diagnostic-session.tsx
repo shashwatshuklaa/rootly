@@ -346,6 +346,7 @@ export default function DiagnosticSession() {
                     aria-describedby={[
                       view.prompt.riskExplanation ? "current-prompt-risk" : null,
                       view.prompt.instruction ? "current-prompt-instruction" : null,
+                      error ? "current-question-error" : null,
                     ].filter(Boolean).join(" ") || undefined}
                   >
                     {view.prompt.choices.map((choice) => (
@@ -360,7 +361,7 @@ export default function DiagnosticSession() {
                       </button>
                     ))}
                   </div>
-                  {error ? <p className="form-error" role="alert">{error}</p> : null}
+                  {error ? <p id="current-question-error" className="form-error" role="alert">{error}</p> : null}
                   {view.canGoBack ? (
                     <button className="text-button" type="button" onClick={goBack} disabled={isLoading}>
                       Change my previous answer
