@@ -26,7 +26,11 @@ async function startSession(description = supportedDescription) {
   return payload.view as {
     sessionId: string;
     status: string;
-    prompt?: { id: string };
+    prompt?: {
+      id: string;
+      question: string;
+      choices: { value: string; label: string }[];
+    };
   };
 }
 
@@ -37,7 +41,16 @@ describe("diagnostic API route integration", () => {
     const started = await startSession();
 
     expect(started.sessionId).toMatch(/^[0-9a-f-]{36}$/i);
-    expect(started.prompt?.id).toBe("device_type");
+    expect(started.prompt).toMatchObject({
+      id: "device_type",
+      question: "What device is having the problem?",
+      choices: [
+        { value: "phone", label: "A phone" },
+        { value: "computer", label: "A computer" },
+        { value: "other", label: "Something else" },
+        { value: "unsure", label: "I’m not sure" },
+      ],
+    });
 
     const everydayPhrasing = await start(
       jsonRequest("start", { description: "WiFi is connected, but no websites load." }),
