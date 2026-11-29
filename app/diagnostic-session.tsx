@@ -321,12 +321,12 @@ export default function DiagnosticSession() {
                   <span className="message-label">Rootly · sample guide</span>
                   {view.prompt.lead ? <p>{view.prompt.lead}</p> : null}
                   {view.prompt.riskExplanation ? (
-                    <div className="risk-note">
+                    <div className="risk-note" id="current-prompt-risk">
                       <strong>Before you choose:</strong> {view.prompt.riskExplanation}
                     </div>
                   ) : null}
                   {view.prompt.instruction ? (
-                    <div className="step-note">
+                    <div className="step-note" id="current-prompt-instruction">
                       <strong>One check</strong>
                       <p>{view.prompt.instruction}</p>
                     </div>
@@ -339,7 +339,15 @@ export default function DiagnosticSession() {
                   >
                     {view.prompt.question}
                   </p>
-                  <div className="choice-list" role="group" aria-labelledby="current-prompt-question">
+                  <div
+                    className="choice-list"
+                    role="group"
+                    aria-labelledby="current-prompt-question"
+                    aria-describedby={[
+                      view.prompt.riskExplanation ? "current-prompt-risk" : null,
+                      view.prompt.instruction ? "current-prompt-instruction" : null,
+                    ].filter(Boolean).join(" ") || undefined}
+                  >
                     {view.prompt.choices.map((choice) => (
                       <button
                         className="choice-button"
