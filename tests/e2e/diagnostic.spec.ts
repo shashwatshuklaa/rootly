@@ -274,6 +274,8 @@ test("ending a session tells the user nothing changed and deletes its server sta
   await page.getByRole("button", { name: "End this session" }).click();
   await expect(page.getByText("Stopped by you", { exact: true })).toBeVisible();
   await expect(page.getByText(/nothing has been changed automatically/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start a new check" })).toBeFocused();
+  await expectNoAccessibilityViolations(page);
 
   const staleSessionResponse = await page.evaluate(async (oldSessionId: string) => {
     const response = await fetch("/api/diagnostic/answer", {
