@@ -328,10 +328,15 @@ export default function DiagnosticSession() {
                       <p>{view.prompt.instruction}</p>
                     </div>
                   ) : null}
-                  <p className="prompt-question" tabIndex={-1} ref={promptQuestionRef}>
+                  <p
+                    className="prompt-question"
+                    id="current-prompt-question"
+                    tabIndex={-1}
+                    ref={promptQuestionRef}
+                  >
                     {view.prompt.question}
                   </p>
-                  <div className="choice-list">
+                  <div className="choice-list" role="group" aria-labelledby="current-prompt-question">
                     {view.prompt.choices.map((choice) => (
                       <button
                         className="choice-button"
