@@ -297,6 +297,89 @@ describe("home Wi-Fi connected, no internet journey", () => {
     expect(session.evidence.routerRestartCompleted).toBeUndefined();
   });
 
+  it.each([
+    {
+      gate: "comparison phone data-cost consent",
+      promptId: "comparison_phone_consent",
+      invalidAnswer: "works",
+      prepare: () => {
+        const session = start("phone");
+        choose(session, "agree");
+        choose(session, "fails");
+        choose(session, "available");
+        choose(session, "phone");
+        return session;
+      },
+    },
+    {
+      gate: "phone Wi-Fi-toggle consent",
+      promptId: "wifi_toggle_phone_consent",
+      invalidAnswer: "done",
+      prepare: () => {
+        const session = start("phone");
+        choose(session, "agree");
+        choose(session, "fails");
+        choose(session, "available");
+        choose(session, "computer");
+        choose(session, "works");
+        return session;
+      },
+    },
+    {
+      gate: "post-Wi-Fi-toggle phone verification consent",
+      promptId: "wifi_verify_phone_consent",
+      invalidAnswer: "works",
+      prepare: () => {
+        const session = start("phone");
+        choose(session, "agree");
+        choose(session, "fails");
+        choose(session, "available");
+        choose(session, "computer");
+        choose(session, "works");
+        choose(session, "agree");
+        choose(session, "done");
+        return session;
+      },
+    },
+    {
+      gate: "post-restart phone verification consent",
+      promptId: "router_verify_phone_consent",
+      invalidAnswer: "works",
+      prepare: () => {
+        const session = start("phone");
+        choose(session, "agree");
+        choose(session, "fails");
+        choose(session, "available");
+        choose(session, "computer");
+        choose(session, "fails");
+        choose(session, "no");
+        choose(session, "off_or_red");
+        choose(session, "confirm");
+        choose(session, "done");
+        return session;
+      },
+    },
+  ])("keeps the $gate unchanged after an unlisted answer", ({ promptId, invalidAnswer, prepare }) => {
+    const session = prepare();
+    expectPrompt(session, promptId);
+    const before = {
+      status: session.status,
+      prompt: session.prompt ? { ...session.prompt, choices: [...session.prompt.choices] } : undefined,
+      messages: session.messages.map((message) => ({ ...message })),
+      evidence: { ...session.evidence },
+      historyLength: session.history.length,
+    };
+
+    const result = answerWifiJourney(session, invalidAnswer);
+
+    expect(result.ok).toBe(false);
+    expect(session.status).toBe(before.status);
+    expect(session.prompt).toEqual(before.prompt);
+    expect(session.messages).toEqual(before.messages);
+    expect(session.evidence).toEqual(before.evidence);
+    expect(session.history).toHaveLength(before.historyLength);
+  });
+
   it("does not change the session when the user stops, and blocks later answers", () => {
     const session = start("computer");
 

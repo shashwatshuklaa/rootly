@@ -1,6 +1,6 @@
 # Engineering standards
 
-**Status:** Baseline for implementation. The local app, TypeScript, ESLint, Vitest, and Playwright suites are configured. Lint, type checking, tests, browser/accessibility checks, and the production build passed locally on 2026-11-29. A GitHub Actions workflow runs the same checks; its first remote run remains pending.
+**Status:** Baseline for implementation. The local app, TypeScript, ESLint, Vitest, and Playwright suites are configured. Lint, type checking, tests, browser/accessibility checks, and the Webpack production build passed locally on 2026-11-30. The first GitHub Actions run exposed missing generated Next.js types; after adding type generation before TypeScript checking, run 2 passed on commit `4e95b00`.
 
 ## Code and design
 
