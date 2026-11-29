@@ -152,12 +152,15 @@ export default function DiagnosticSession() {
       descriptionRef.current?.focus();
     } else if (unsupportedMessage) {
       retryDescriptionRef.current?.focus();
+    } else if (error) {
+      if (view?.prompt) promptQuestionRef.current?.focus();
+      else if (!view) descriptionRef.current?.focus();
     } else if (view?.status && view.status !== "active") {
       newCheckRef.current?.focus();
     } else if (view?.prompt) {
       promptQuestionRef.current?.focus();
     }
-  }, [unsupportedMessage, view]);
+  }, [error, unsupportedMessage, view]);
 
   async function handleStart(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

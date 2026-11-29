@@ -370,10 +370,31 @@ test("malformed session data from the API fails safely instead of crashing the p
 
   await expect(page.locator(".form-error")).toContainText(/couldn’t start just now/i);
   await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
+  await expect(page.getByLabel("Describe the problem in your own words")).toBeFocused();
 
   await page.getByRole("button", { name: "Start this guided check" }).click();
   await expect(page.locator(".form-error")).toContainText(/couldn’t start just now/i);
   await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
+});
+
+test("an answer API error returns keyboard focus to the current question", async ({ page }) => {
+  await page.route("**/api/diagnostic/answer", async (route) => {
+    await route.fulfill({
+      status: 502,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "We couldn’t continue just now. Please try again." }),
+    });
+  });
+
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My laptop is on home Wi-Fi, but internet pages will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  await page.getByRole("button", { name: "A computer" }).click();
+
+  await expect(page.locator(".form-error")).toContainText(/couldn’t continue just now/i);
+  await expect(page.getByText("What device is having the problem?", { exact: true })).toBeFocused();
 });
 
 test("router restart interruption risk is explained before the user chooses", async ({ page }) => {
