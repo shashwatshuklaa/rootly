@@ -447,7 +447,16 @@ test("keyboard users can complete the computer reconnect journey one step at a t
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Yes, I have one" }).click();
   await page.getByRole("button", { name: "A computer" }).click();
-  await page.getByRole("button", { name: "It opened" }).click();
+  await page.getByRole("button", { name: "Change my previous answer" }).click();
+  const comparisonDeviceQuestion = page.getByText("Is that device a phone or a computer?", { exact: true });
+  await expect(comparisonDeviceQuestion).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  const comparisonResultQuestion = page.getByText("What happened?", { exact: true });
+  await expect(comparisonResultQuestion).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
   await expect(page.getByText("Were you able to turn Wi-Fi off and back on once?")).toBeVisible();
   await page.getByRole("button", { name: "Yes, I did that" }).click();
   await page.getByRole("button", { name: "It opened" }).click();
