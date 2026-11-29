@@ -443,6 +443,7 @@ test("keyboard users can complete the computer reconnect journey one step at a t
   await page.keyboard.press("Enter");
   const firstQuestion = page.getByText("What happened?", { exact: true });
   await expect(firstQuestion).toBeFocused();
+  expect(await firstQuestion.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
   const firstAnswerGroup = page.getByRole("group", { name: "What happened?" });
   await expect(firstAnswerGroup.getByRole("button", { name: "It opened" })).toBeVisible();
   await page.keyboard.press("Tab");
