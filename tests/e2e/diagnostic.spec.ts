@@ -374,6 +374,9 @@ test("malformed session data from the API fails safely instead of crashing the p
   await expect(page.locator(".form-error")).toContainText(/couldn’t start just now/i);
   await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
   await expect(page.getByLabel("Describe the problem in your own words")).toBeFocused();
+  await expect(page.getByLabel("Describe the problem in your own words")).toHaveAccessibleDescription(
+    /short description is enough.*couldn’t start just now/i,
+  );
 
   await page.getByRole("button", { name: "Start this guided check" }).click();
   await expect(page.locator(".form-error")).toContainText(/couldn’t start just now/i);
@@ -494,7 +497,7 @@ test("keyboard users can complete the computer reconnect journey one step at a t
   await page.keyboard.press("Enter");
   const firstQuestion = page.getByText("What happened?", { exact: true });
   await expect(firstQuestion).toBeFocused();
-  expect(await firstQuestion.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
+  await expect(firstQuestion).toHaveCSS("outline-style", "solid");
   const firstAnswerGroup = page.getByRole("group", { name: "What happened?" });
   await expect(firstAnswerGroup.getByRole("button", { name: "It opened" })).toBeVisible();
   await page.keyboard.press("Tab");

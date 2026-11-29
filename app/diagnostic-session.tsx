@@ -267,13 +267,13 @@ export default function DiagnosticSession() {
             maxLength={1200}
             required
             rows={4}
-            aria-describedby="description-help"
+            aria-describedby={error ? "description-help description-error" : "description-help"}
           />
           <div className="form-meta">
             <span id="description-help">A short description is enough to begin.</span>
             <span>{description.length}/1200</span>
           </div>
-          {error ? <p className="form-error" role="alert">{error}</p> : null}
+          {error ? <p id="description-error" className="form-error" role="alert">{error}</p> : null}
           <button className="start-button" type="submit" disabled={isLoading}>
             {isLoading ? "Starting…" : "Start this guided check"}
             <span aria-hidden="true">→</span>
