@@ -140,12 +140,17 @@ export default function DiagnosticSession() {
   const [unsupportedMessage, setUnsupportedMessage] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const promptQuestionRef = useRef<HTMLParagraphElement>(null);
   const retryDescriptionRef = useRef<HTMLButtonElement>(null);
   const newCheckRef = useRef<HTMLButtonElement>(null);
+  const focusDescriptionAfterResetRef = useRef(false);
 
   useEffect(() => {
-    if (unsupportedMessage) {
+    if (focusDescriptionAfterResetRef.current && !unsupportedMessage && !view) {
+      focusDescriptionAfterResetRef.current = false;
+      descriptionRef.current?.focus();
+    } else if (unsupportedMessage) {
       retryDescriptionRef.current?.focus();
     } else if (view?.status && view.status !== "active") {
       newCheckRef.current?.focus();
@@ -235,6 +240,7 @@ export default function DiagnosticSession() {
         // The local preview can still be cleared if its server session expired.
       }
     }
+    focusDescriptionAfterResetRef.current = true;
     setDescription("");
     setView(null);
     setUnsupportedMessage("");
@@ -252,6 +258,7 @@ export default function DiagnosticSession() {
             id="problem-description"
             name="description"
             value={description}
+            ref={descriptionRef}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="My phone says it’s connected to home Wi-Fi, but I can’t get online."
             maxLength={1200}

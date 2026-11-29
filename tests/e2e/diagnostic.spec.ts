@@ -119,7 +119,9 @@ test("an unsupported printer issue receives a clear preview boundary", async ({ 
   const tryAnotherDescription = page.getByRole("button", { name: "Try another description" });
   await expect(tryAnotherDescription).toBeFocused();
   await tryAnotherDescription.click();
-  await expect(page.getByLabel("Describe the problem in your own words")).toBeVisible();
+  const description = page.getByLabel("Describe the problem in your own words");
+  await expect(description).toBeVisible();
+  await expect(description).toBeFocused();
 });
 
 test("mobile device emulation presents phone consent before an online test", async ({ page }) => {
@@ -465,6 +467,9 @@ test("keyboard users can complete the computer reconnect journey one step at a t
 
   await expect(page.getByText("You report it’s working", { exact: true })).toBeVisible();
   await expect(page.getByText(/doesn’t prove what caused the problem/i)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Start a new check" })).toBeFocused();
+  const startNewCheck = page.getByRole("button", { name: "Start a new check" });
+  await expect(startNewCheck).toBeFocused();
   await expectNoAccessibilityViolations(page);
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Describe the problem in your own words")).toBeFocused();
 });
