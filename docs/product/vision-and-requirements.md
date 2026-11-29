@@ -1,6 +1,6 @@
 # Product vision and requirements
 
-**Status:** Planning baseline. The product direction is established; detailed acceptance thresholds and the first troubleshooting cases remain open.
+**Status:** Planning baseline. The product direction is established. The home Wi-Fi connected/no-internet journey is the selected first case; additional issue families and detailed acceptance thresholds remain open.
 
 ## Vision
 
@@ -46,7 +46,7 @@ The long-term audience is everyone, with more domains and input types added over
 | P-07 | Enforce safety boundaries | Out-of-scope or high-risk content is handled according to deterministic product policy. |
 | P-08 | Protect personal data | Collection, storage, provider sharing, retention, export, and deletion are explicit before launch. |
 
-Detailed product acceptance criteria will be refined when the first user journey and issue family within everyday technology support are selected.
+The [home Wi-Fi connected/no-internet journey](journeys/home-wifi-connected-no-internet.md) is the selected first case. Additional issue families and detailed product acceptance thresholds remain open and will be refined as the journey is evaluated.
 
 ## Measures of usefulness
 

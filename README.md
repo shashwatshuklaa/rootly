@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. Enter a description of the supported Wi-Fi issue to walk through its questions, safe checks, confirmation gates, and outcome summary. Other issue types receive a clear notice that they are not part of this first preview. Use fictional details; sessions remain in temporary server memory until you end them, start a new check, or restart the dev server.
+Open `http://localhost:3000`. Enter a description of the supported Wi-Fi issue to walk through its questions, safe checks, confirmation gates, and outcome summary. Other issue types receive a clear notice that they are not part of this first preview. Use fictional details. Refreshing or closing the browser tab loses the active view, but the server-side in-memory session may remain until you explicitly close it (for example, by ending it or starting a new check) or the server process stops.
 
 Run `npm test` for the deterministic journey, API-route, and request-validation tests. Run `npm run lint` and `npx tsc --noEmit` for lint and type checks.
 
