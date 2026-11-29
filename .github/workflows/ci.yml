@@ -27,6 +27,8 @@ jobs:
         run: npm ci
       - name: Run lint
         run: npm run lint
+      - name: Generate Next.js types
+        run: npx next typegen
       - name: Check TypeScript
         run: npx tsc --noEmit
       - name: Run tests
