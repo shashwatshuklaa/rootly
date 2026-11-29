@@ -16,7 +16,7 @@
 
 The first build slice is [a device connected to home Wi-Fi with no internet](journeys/home-wifi-connected-no-internet.md). This is one starting case for a general troubleshooting product, not a fixed catalog of prewritten problems and solutions. Other issue families can be considered after evaluating this journey. Internet connectivity, device setup, and common phone or computer problems remain in the broader initial problem area.
 
-For the first version, users can start an anonymous session without creating an account. Development and evaluation use fictional examples. Do not send real user conversations to an external AI provider until its data terms have been reviewed and the allowed sharing has been approved. Session persistence and expiry details remain open.
+For the first version, users can start an anonymous session without creating an account. In the local preview, sessions stay in memory and expire after 60 minutes without activity; ending a session or starting a new check closes it immediately. This does not settle production persistence, retention, expiry, account access, or recovery. Development and evaluation use fictional examples. Do not send real user conversations to an external AI provider until its data terms have been reviewed and the allowed sharing has been approved.
 
 ## Explicitly outside the initial release
 

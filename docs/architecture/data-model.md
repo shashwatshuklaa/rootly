@@ -2,6 +2,8 @@
 
 **Status:** Proposed relational model for PostgreSQL and the first home Wi-Fi slice. This is a conceptual schema; table names, exact columns, ORM, anonymous-session access mechanism, and retention schedule remain open.
 
+The local preview uses an in-memory session map with a 60-minute inactivity timeout; that prototype behavior does not select a production schema or retention schedule.
+
 PostgreSQL is the established database direction. The earlier standalone specification proposed MongoDB, but that was not adopted and conflicts with the project baseline. The data below is intentionally expressed as entities and relationships rather than provider-specific migration code.
 
 ## Core entities

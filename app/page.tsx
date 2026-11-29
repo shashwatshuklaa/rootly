@@ -43,8 +43,8 @@ export default function HomePage() {
           <p className="privacy-note">
             Local preview. Session details stay temporarily in server memory; they are not
             saved to a database or sent to an AI provider. Use fictional details. Refreshing
-            or closing this tab loses your place, but the server copy may remain until you
-            end the session or restart the app.
+            or closing this tab loses your place. The server copy expires after 60 minutes
+            without activity, and ending the session or starting a new check closes it sooner.
           </p>
         </div>
       </section>

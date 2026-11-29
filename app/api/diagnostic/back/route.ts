@@ -1,6 +1,6 @@
 import { goBackWifiJourney } from "@/src/diagnostic/journeys/home-wifi-connected-no-internet";
 import { readJsonBody } from "@/src/diagnostic/read-json-body";
-import { getSession } from "@/src/diagnostic/session-store";
+import { getSession, recordSessionActivity } from "@/src/diagnostic/session-store";
 
 export async function POST(request: Request) {
   const parsed = await readJsonBody(request);
@@ -18,9 +18,13 @@ export async function POST(request: Request) {
 
   const session = getSession(body.sessionId);
   if (!session) {
-    return Response.json({ error: "This preview session has ended. Please start again." }, { status: 404 });
+    return Response.json({
+      code: "session_unavailable",
+      error: "This preview session may have expired after 60 minutes without activity, or it may have ended. Start a new check to continue.",
+    }, { status: 410, headers: { "Cache-Control": "no-store" } });
   }
 
+  recordSessionActivity(session.id);
   return Response.json({ view: goBackWifiJourney(session) }, {
     headers: { "Cache-Control": "no-store" },
   });

@@ -1,6 +1,6 @@
 # ADR 0006: Start sessions without account creation
 
-- **Status:** Accepted first-version direction; session lifecycle details open
+- **Status:** Accepted first-version direction; local-preview lifecycle selected; production lifecycle open
 - **Date:** 2026-11-28
 
 ## Context
@@ -13,7 +13,7 @@ Support anonymous diagnostic sessions without requiring account creation in the 
 
 ## Consequences
 
-The first version must not rely on a `User` record to start or continue a session. The session access mechanism, recovery behavior, expiry, persistence, and deletion experience still require design before implementation. Anonymous access does not remove the need to prevent one user from accessing another user's session.
+The first version must not rely on a `User` record to start or continue a session. In the local preview, sessions are held in memory, are not resumable after refresh or tab close, expire after 60 minutes without activity, and close immediately when ended or replaced by a new check. This is not a production retention or recovery decision. Production session access, expiry, persistence, recovery, and deletion behavior remain open. Anonymous access does not remove the need to prevent one user from accessing another user's session.
 
 ## Reconsider when
 

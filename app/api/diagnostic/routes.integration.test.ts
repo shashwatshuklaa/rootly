@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST as answer } from "./answer/route";
 import { POST as back } from "./back/route";
 import { POST as close } from "./close/route";
 import { POST as start } from "./start/route";
 import { POST as stop } from "./stop/route";
+import { SESSION_IDLE_TIMEOUT_MS } from "@/src/diagnostic/session-store";
 
 const baseUrl = "http://rootly.test/api/diagnostic";
 const supportedDescription = "My laptop is on home Wi-Fi, but internet pages will not load.";
@@ -30,6 +31,8 @@ async function startSession(description = supportedDescription) {
 }
 
 describe("diagnostic API route integration", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("starts the supported mock-backed journey and rejects an unrelated issue clearly", async () => {
     const started = await startSession();
 
@@ -162,7 +165,7 @@ describe("diagnostic API route integration", () => {
     const laterAnswer = await answer(
       jsonRequest("answer", { sessionId: started.sessionId, answer: "phone" }),
     );
-    expect(laterAnswer.status).toBe(404);
+    expect(laterAnswer.status).toBe(410);
   });
 
   it("closes a session and treats repeated close requests as safe", async () => {
@@ -180,9 +183,24 @@ describe("diagnostic API route integration", () => {
     const afterClose = await answer(
       jsonRequest("answer", { sessionId: started.sessionId, answer: "phone" }),
     );
-    expect(afterClose.status).toBe(404);
+    expect(afterClose.status).toBe(410);
     expect(await afterClose.json()).toMatchObject({
-      error: "This preview session has ended. Please start again.",
+      code: "session_unavailable",
+    });
+  });
+
+  it("expires an idle session and rejects its old ID without returning session data", async () => {
+    vi.useFakeTimers();
+    const started = await startSession();
+    vi.advanceTimersByTime(SESSION_IDLE_TIMEOUT_MS);
+
+    const expired = await answer(jsonRequest("answer", { sessionId: started.sessionId, answer: "computer" }));
+
+    expect(expired.status).toBe(410);
+    expect(expired.headers.get("cache-control")).toBe("no-store");
+    expect(await expired.json()).toMatchObject({
+      code: "session_unavailable",
+      error: expect.stringMatching(/expired after 60 minutes without activity/i),
     });
   });
 });

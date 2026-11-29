@@ -18,6 +18,8 @@ type StartResult =
 
 type SessionResult = { view: DiagnosticSessionView };
 
+class SessionUnavailableError extends Error {}
+
 const statusLabel: Record<SessionStatus, string> = {
   active: "In progress",
   resolved_reported: "You report it’s working",
@@ -126,6 +128,13 @@ async function postJson(path: string, body: Record<string, string>) {
   });
   const result: unknown = await response.json();
   if (!response.ok) {
+    if (isRecord(result) && result.code === "session_unavailable") {
+      throw new SessionUnavailableError(
+        typeof result.error === "string"
+          ? result.error
+          : "This preview session expired or ended. Start a new check to continue.",
+      );
+    }
     const message = isRecord(result) && typeof result.error === "string"
       ? result.error
       : "We couldn’t continue just now. Please try again.";
@@ -138,6 +147,7 @@ export default function DiagnosticSession() {
   const [description, setDescription] = useState("");
   const [view, setView] = useState<DiagnosticSessionView | null>(null);
   const [unsupportedMessage, setUnsupportedMessage] = useState("");
+  const [sessionUnavailable, setSessionUnavailable] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
@@ -175,12 +185,24 @@ export default function DiagnosticSession() {
         setUnsupportedMessage(result.message);
         return;
       }
+      setSessionUnavailable(false);
       setView(result.view);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "We couldn’t start just now. Please try again.");
     } finally {
       setIsLoading(false);
     }
+  }
+
+  function handleSessionError(cause: unknown, fallback: string) {
+    if (cause instanceof SessionUnavailableError) {
+      setView(null);
+      setUnsupportedMessage("");
+      setSessionUnavailable(true);
+      setError(cause.message);
+      return;
+    }
+    setError(cause instanceof Error ? cause.message : fallback);
   }
 
   async function answer(value: string) {
@@ -195,7 +217,7 @@ export default function DiagnosticSession() {
       if (!isSessionResult(result)) throw new Error("We couldn’t continue just now. Please try again.");
       setView(result.view);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "We couldn’t continue just now. Please try again.");
+      handleSessionError(cause, "We couldn’t continue just now. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -212,7 +234,7 @@ export default function DiagnosticSession() {
       if (!isSessionResult(result)) throw new Error("We couldn’t stop just now. Please try again.");
       setView(result.view);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "We couldn’t stop just now. Please try again.");
+      handleSessionError(cause, "We couldn’t stop just now. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -229,7 +251,7 @@ export default function DiagnosticSession() {
       if (!isSessionResult(result)) throw new Error("We couldn’t return to the previous question.");
       setView(result.view);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "We couldn’t return to the previous question.");
+      handleSessionError(cause, "We couldn’t return to the previous question.");
     } finally {
       setIsLoading(false);
     }
@@ -247,6 +269,7 @@ export default function DiagnosticSession() {
     setDescription("");
     setView(null);
     setUnsupportedMessage("");
+    setSessionUnavailable(false);
     setError("");
   }
 
@@ -275,7 +298,7 @@ export default function DiagnosticSession() {
           </div>
           {error ? <p id="description-error" className="form-error" role="alert">{error}</p> : null}
           <button className="start-button" type="submit" disabled={isLoading}>
-            {isLoading ? "Starting…" : "Start this guided check"}
+            {isLoading ? "Starting…" : sessionUnavailable ? "Start a new check" : "Start this guided check"}
             <span aria-hidden="true">→</span>
           </button>
         </form>

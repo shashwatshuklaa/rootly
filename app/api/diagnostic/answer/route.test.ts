@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { POST } from "./route";
 
 describe("POST /api/diagnostic/answer", () => {
-  it("returns an ended-session response when the session is missing", async () => {
+  it("returns an unavailable-session response when the session is missing", async () => {
     const response = await POST(
       new Request("http://rootly.test/api/diagnostic/answer", {
         method: "POST",
@@ -11,9 +11,10 @@ describe("POST /api/diagnostic/answer", () => {
       }),
     );
 
-    expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({
-      error: "This preview session has ended. Please start again.",
+    expect(response.status).toBe(410);
+    expect(await response.json()).toMatchObject({
+      code: "session_unavailable",
+      error: expect.stringMatching(/start a new check to continue/i),
     });
   });
 });

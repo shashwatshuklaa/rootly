@@ -46,7 +46,7 @@ async function expectNoAccessibilityViolations(page: import("@playwright/test").
 test("landing page and phone consent screen pass automated accessibility rules", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Let’s figure it out, one step at a time." })).toBeVisible();
-  await expect(page.getByText(/closing this tab loses your place, but the server copy may remain/i)).toBeVisible();
+  await expect(page.getByText(/server copy expires after 60 minutes without activity/i)).toBeVisible();
   await expectNoAccessibilityViolations(page);
 
   await page.getByLabel("Describe the problem in your own words").fill(
@@ -285,7 +285,7 @@ test("starting a new check closes the previous anonymous session", async ({ page
     });
     return response.status;
   }, sessionId);
-  expect(staleSessionResponse).toBe(404);
+  expect(staleSessionResponse).toBe(410);
 });
 
 test("ending a session tells the user nothing changed and deletes its server state", async ({ page }) => {
@@ -317,7 +317,33 @@ test("ending a session tells the user nothing changed and deletes its server sta
     });
     return response.status;
   }, startPayload.view.sessionId);
-  expect(staleSessionResponse).toBe(404);
+  expect(staleSessionResponse).toBe(410);
+});
+
+test("an expired session message offers a way to start a new check", async ({ page }) => {
+  await page.route("**/api/diagnostic/answer", async (route) => {
+    await route.fulfill({
+      status: 410,
+      contentType: "application/json",
+      body: JSON.stringify({
+        code: "session_unavailable",
+        error: "This preview session may have expired after 60 minutes without activity, or it may have ended. Start a new check to continue.",
+      }),
+    });
+  });
+
+  await page.goto("/");
+  const description = page.getByLabel("Describe the problem in your own words");
+  await description.fill("My laptop is on home Wi-Fi, but internet pages will not load.");
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+  await page.getByRole("button", { name: "A computer" }).click();
+
+  await expect(page.locator("#description-error")).toContainText(/expired after 60 minutes without activity/i);
+  await expect(description).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start a new check" })).toBeVisible();
+  await description.fill("My phone is on home Wi-Fi, but internet pages will not load.");
+  await page.getByRole("button", { name: "Start a new check" }).click();
+  await expect(page.getByText("What device is having the problem?", { exact: true })).toBeVisible();
 });
 
 test("malformed session data from the API fails safely instead of crashing the page", async ({ page }) => {

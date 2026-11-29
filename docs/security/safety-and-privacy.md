@@ -34,14 +34,14 @@ These are observations about the local prototype, not a production privacy polic
 
 - The browser sends the problem description and later answers to the app's API. The server keeps the diagnostic session, including its messages and evidence, in a process-local in-memory map keyed by a generated UUID. The browser keeps the active view in React memory; it does not use cookies, `localStorage`, or `sessionStorage` for the session.
 - The prototype uses a fixed mock provider. It does not send session content to an external AI service, and it does not write the session to a database.
-- API responses that contain a session view set `Cache-Control: no-store`. Explicitly ending a session or closing it when starting over removes it from the in-memory map.
-- Refreshing or closing the browser tab loses the browser's active session state but does not call the close endpoint. The server-side entry remains in memory until it is explicitly closed or the server process stops. There is no inactivity expiry or map-size limit in this preview.
+- API responses that contain session data set `Cache-Control: no-store`. Explicitly ending a session or closing it when starting over removes it from the in-memory map immediately.
+- Refreshing or closing the browser tab loses the browser's active session state and does not resume it later. The server-side entry expires after 60 minutes without activity; the session store schedules its removal and also rejects expired IDs on access. There is no database or browser storage in this preview.
 
-This behavior is suitable only for the local preview. It does not provide durable recovery, a production deletion guarantee, an expiry policy, or storage behavior for multiple application instances. Those require the open session-lifecycle decisions below before production implementation.
+This behavior is suitable only for the local preview. The 60-minute inactivity expiry is a local prototype rule, not a production retention policy or deletion guarantee. Durable recovery, production retention and deletion, and storage behavior for multiple application instances remain open.
 
 ## Privacy decisions required before provider use or launch
 
-- Anonymous sessions are the first-version direction; session expiry, recovery, and deletion behavior still need definition.
+- Anonymous sessions are the first-version direction. The local preview uses the bounded lifetime described above; production expiry, recovery, and deletion behavior still need definition.
 - What user content is persisted, for what purpose, and for how long.
 - Development and evaluation use fictional examples. Do not send real user conversations to an external AI provider until its data terms have been reviewed and the allowed sharing has been approved.
 - Whether and what content is sent to a selected AI provider beyond that restriction.
@@ -49,15 +49,19 @@ This behavior is suitable only for the local preview. It does not provide durabl
 - User access, export, correction, deletion, and session-expiry behavior.
 - Launch geography, age policy, and applicable legal review.
 
-### Anonymous-session lifetime options (open; no option selected)
+### Anonymous-session lifetime
+
+For the local preview, sessions remain anonymous, in memory only, and non-resumable after refresh or tab close. They expire after 60 minutes without activity. Ending a session or starting a new check removes the prior session immediately. An expired session ID cannot read or change its session data, and the preview asks the user to start a new check.
+
+Production retention, persistence, account access, recovery, and deletion behavior remain open. The following options describe future product choices and are not production decisions.
 
 | Option | User experience | Additional decision or work |
 |---|---|---|
-| Keep sessions temporary and non-resumable | Refreshing or closing the tab loses the session. The server copy needs a defined cleanup rule. | Decide how long server-side memory may retain an abandoned session and what event ends it. |
-| Expire after inactivity | An unfinished session is removed after a chosen idle period. Expiry alone does not let a user resume after a refresh. | Choose the idle period and define how the expiry is enforced and verified. |
+| Keep sessions temporary and non-resumable | Refreshing or closing the tab loses the session. The server copy needs a cleanup rule. | Decide whether production uses an inactivity expiry and define the period and enforcement. |
+| Expire after inactivity | An unfinished session is removed after an idle period. Expiry alone does not let a user resume after a refresh. | Choose the production idle period and define its enforcement and verification. |
 | Let users resume later | A user can return to an unfinished session after leaving the page. | Choose a persistent store and a safe recovery/access method, then define expiry, deletion, and recovery behavior for that stored data. |
 
-These are design options to review, not product decisions. The local prototype currently has no inactivity expiry and cannot resume a session after a refresh.
+These are production design options to review, not additional decisions for the local preview.
 
 ## References
 
