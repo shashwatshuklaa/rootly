@@ -156,6 +156,33 @@ test("an unsure device type skips the online test and its possible data charges"
   await page.getByRole("button", { name: "End this session" }).click();
 });
 
+test("keyboard users can skip a phone online test at the data-cost warning", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Describe the problem in your own words").fill(
+    "My phone is connected to home Wi-Fi, but websites will not load.",
+  );
+  await page.getByRole("button", { name: "Start this guided check" }).click();
+
+  const deviceQuestion = page.getByText("What device is having the problem?", { exact: true });
+  await expect(deviceQuestion).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "A phone" })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  const consentQuestion = page.getByText("Is it okay to try this online check?", { exact: true });
+  await expect(consentQuestion).toBeFocused();
+  await expect(page.locator(".current-prompt .risk-note")).toContainText(/mobile data charges may apply/i);
+  await expectNoAccessibilityViolations(page);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Yes, I’m okay with that" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Skip it; I’m unsure or don’t agree" })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByText("Is another device already connected to this same home Wi-Fi?", { exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: "It opened" })).toHaveCount(0);
+});
+
 test("an unclear comparison-device type skips its online test", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Describe the problem in your own words").fill(
