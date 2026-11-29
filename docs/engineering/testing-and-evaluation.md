@@ -19,7 +19,17 @@ Vitest is configured for deterministic unit and scenario tests; run the suite wi
 
 **Date:** 2026-11-30
 
-**Results:** `npm test` passed (50 tests); `npm run test:e2e` passed (18 desktop Chromium tests and 1 Android phone-emulation test); `npm run lint`, `npx next typegen`, and `npx tsc --noEmit` passed. `npx next build --webpack` passed and generated all routes. The default `npm run build` (Turbopack) last failed on this host on 2026-11-29 when Turbopack could not create a subprocess or bind a port (`Operation not permitted`). The Webpack build verifies production compilation; the Turbopack host limitation remains unresolved. `git diff --check` reported no whitespace errors. GitHub Actions CI run 4 passed on commit `b558a5a`; the local checks here do not verify the remote environment.
+**Results:** `npm test` passed (50 tests); `npm run test:e2e` passed (18 desktop Chromium tests and 1 Android phone-emulation test); `npm run lint`, `npx next typegen`, and `npx tsc --noEmit` passed. `npx next build --webpack` passed and generated all routes. The default `npm run build` (Turbopack) last failed on this host on 2026-11-29 when Turbopack could not create a subprocess or bind a port (`Operation not permitted`). The Webpack build verifies production compilation; the Turbopack host limitation remains unresolved. `git diff --check` reported no whitespace errors. Before this review, GitHub Actions CI run 5 passed on commit `4c58fef`; the local checks here do not verify the remote environment.
+
+## Accessibility review record
+
+**Date:** 2026-11-30
+
+**Method:** Focused Playwright Chromium keyboard walkthrough and axe-core scans. The browser suite followed the description, start action, current question, answer choices, and final new-check action. It also inspected the answer-error alert and its association with the current question, the risk explanation group, and result/status content. Axe-core ran on landing, phone-consent, router-restart-confirmation, and final-results screens.
+
+**Finding and fix:** The computed focus outline was translucent green and had 1.87:1 contrast against the white prompt surface in Chromium. The shared keyboard focus and programmatic question focus now use the darker brand green (#2d5c43; 7.71:1 against white). A browser regression check calculates the outline contrast and requires a 3:1 ratio and at least a 2-pixel outline for the start button, current question, and answer choices.
+
+**Limitations:** This was an automated browser and axe-core review, not a screen-reader or manual assistive-technology review. It does not establish usability across screen readers, browsers, operating systems, or zoom settings.
 
 ## Evaluation set
 

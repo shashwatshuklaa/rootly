@@ -43,6 +43,51 @@ async function expectNoAccessibilityViolations(page: import("@playwright/test").
   ).toEqual([]);
 }
 
+async function expectFocusIndicatorContrast(page: import("@playwright/test").Page, locator: import("@playwright/test").Locator) {
+  const indicator = await locator.evaluate((element) => {
+    function parseColor(value: string) {
+      const channels = value.match(/[\d.]+/g)?.map(Number);
+      if (!channels || channels.length < 3) return null;
+      return [channels[0], channels[1], channels[2], channels[3] ?? 1] as const;
+    }
+
+    function linearize(channel: number) {
+      const normalized = channel / 255;
+      return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    }
+
+    const style = getComputedStyle(element);
+    const foreground = parseColor(style.outlineColor);
+    let background: ReturnType<typeof parseColor> = null;
+    let ancestor = element.parentElement;
+    while (ancestor && !background) {
+      const color = parseColor(getComputedStyle(ancestor).backgroundColor);
+      if (color && color[3] === 1) background = color;
+      ancestor = ancestor.parentElement;
+    }
+    if (!foreground || !background) return { style: style.outlineStyle, width: style.outlineWidth, ratio: 0 };
+
+    const composite = [0, 1, 2].map((index) =>
+      foreground[index] * foreground[3] + background![index] * (1 - foreground[3]),
+    );
+    const luminance = (channels: number[]) =>
+      0.2126 * linearize(channels[0]) + 0.7152 * linearize(channels[1]) + 0.0722 * linearize(channels[2]);
+    const foregroundLuminance = luminance(composite);
+    const backgroundLuminance = luminance([background[0], background[1], background[2]]);
+
+    return {
+      style: style.outlineStyle,
+      width: Number.parseFloat(style.outlineWidth),
+      ratio: (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+        (Math.min(foregroundLuminance, backgroundLuminance) + 0.05),
+    };
+  });
+
+  expect(indicator.style).toBe("solid");
+  expect(indicator.width).toBeGreaterThanOrEqual(2);
+  expect(indicator.ratio).toBeGreaterThanOrEqual(3);
+}
+
 test("landing page and phone consent screen pass automated accessibility rules", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Let’s figure it out, one step at a time." })).toBeVisible();
@@ -519,6 +564,7 @@ test("keyboard users can complete the computer reconnect journey one step at a t
   await page.keyboard.press("Tab");
   const startButton = page.getByRole("button", { name: "Start this guided check" });
   await expect(startButton).toBeFocused();
+  await expectFocusIndicatorContrast(page, startButton);
   await page.keyboard.press("Enter");
 
   const computerButton = page.getByRole("button", { name: "A computer" });
@@ -527,10 +573,13 @@ test("keyboard users can complete the computer reconnect journey one step at a t
   const firstQuestion = page.getByText("What happened?", { exact: true });
   await expect(firstQuestion).toBeFocused();
   await expect(firstQuestion).toHaveCSS("outline-style", "solid");
+  await expectFocusIndicatorContrast(page, firstQuestion);
   const firstAnswerGroup = page.getByRole("group", { name: "What happened?" });
   await expect(firstAnswerGroup.getByRole("button", { name: "It opened" })).toBeVisible();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "It opened" })).toBeFocused();
+  const worksButton = page.getByRole("button", { name: "It opened" });
+  await expect(worksButton).toBeFocused();
+  await expectFocusIndicatorContrast(page, worksButton);
   await page.keyboard.press("Tab");
   const firstCheckButton = page.getByRole("button", { name: "It still didn’t open" });
   await expect(firstCheckButton).toBeFocused();

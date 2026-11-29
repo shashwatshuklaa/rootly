@@ -36,11 +36,11 @@ a {
   text-decoration: none;
 }
 button:focus-visible, a:focus-visible, textarea:focus-visible {
-  outline: 3px solid rgba(62, 118, 90, .45);
+  outline: 3px solid var(--green-dark);
   outline-offset: 3px;
 }
 .prompt-question:focus {
-  outline: 3px solid rgba(62, 118, 90, .45);
+  outline: 3px solid var(--green-dark);
   outline-offset: 3px;
 }
 .page-shell {
