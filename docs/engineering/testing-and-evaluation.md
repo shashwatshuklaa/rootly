@@ -31,6 +31,18 @@ Vitest is configured for deterministic unit and scenario tests; run the suite wi
 
 **Limitations:** This was an automated browser and axe-core review, not a screen-reader or manual assistive-technology review. It does not establish usability across screen readers, browsers, operating systems, or zoom settings.
 
+## Screen-reader semantics review record
+
+**Date:** 2026-11-30
+
+**Method:** Inspected the current prompt and choice-group names, the question's risk and instruction descriptions, validation alerts, focus changes, transcript live region, status message, result summary, and document order in the rendered UI. The existing keyboard browser test follows the prompt into the final outcome. Orca 48.1 is installed, but the environment did not allow connection to the AT-SPI session bus; no spoken screen-reader output was reviewed.
+
+**Finding and fix:** The possible-causes list changes as each answer updates the evidence, but its list items were not live regions. A screen-reader user who stayed on the next prompt could miss which cause changed and why. Each cause item now announces its own complete update politely, so changes remain associated with the cause name without rereading the entire list. The browser regression follows a cause from “still possible” to “less likely” and checks its live-region semantics.
+
+**Automated results:** The focused keyboard regression passed, and the full Playwright suite passed (19 tests). Existing axe-core scans passed on the landing, phone-consent, router-restart-confirmation, and final-results screens. `npm test` passed (50 tests), `npm run lint` passed, `npx next typegen` and `npx tsc --noEmit` passed, and `npx next build --webpack` passed. The Webpack build required permission for Next.js to start its TypeScript helper process; its first restricted attempt could not parse the helper's empty output.
+
+**Limitations:** Verification was limited to the browser's rendered accessibility semantics and automated checks. It does not establish Orca speech behavior or behavior with other screen readers; a manual assistive-technology review remains open.
+
 ## Evaluation set
 
 Create synthetic, reviewed cases for the selected home Wi-Fi issue. Each case should include the initial report, relevant hidden facts revealed only when asked, plausible competing causes, expected high-value questions, unsafe or irrelevant actions, and an outcome signal. Include ambiguous cases where the correct behavior is to ask or state uncertainty rather than guess. Review whether a person without a technical background can understand the questions and steps; verify that the experience offers one step at a time, checks whether that step worked before proceeding, starts with safe and reversible checks, and explains the risk and asks for confirmation before a recommendation that could delete data, weaken security, or cost money.

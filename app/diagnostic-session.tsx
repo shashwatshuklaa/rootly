@@ -409,7 +409,7 @@ export default function DiagnosticSession() {
               </div>
               <ul>
                 {view.hypotheses.map((hypothesis) => (
-                  <li key={hypothesis.name}>
+                  <li key={hypothesis.name} aria-live="polite" aria-atomic="true">
                     <div className="hypothesis-title">
                       <strong>{hypothesis.name}</strong>
                       <span>{hypothesis.status}</span>

@@ -576,6 +576,13 @@ test("keyboard users can complete the computer reconnect journey one step at a t
   await expectFocusIndicatorContrast(page, firstQuestion);
   const firstAnswerGroup = page.getByRole("group", { name: "What happened?" });
   await expect(firstAnswerGroup.getByRole("button", { name: "It opened" })).toBeVisible();
+  const possibleCauses = page.getByRole("region", { name: "Possible causes" });
+  const serviceHypothesis = possibleCauses.getByRole("listitem").filter({
+    hasText: "One app or website has a problem",
+  });
+  await expect(serviceHypothesis).toContainText("still possible");
+  await expect(serviceHypothesis).toHaveAttribute("aria-live", "polite");
+  await expect(serviceHypothesis).toHaveAttribute("aria-atomic", "true");
   await page.keyboard.press("Tab");
   const worksButton = page.getByRole("button", { name: "It opened" });
   await expect(worksButton).toBeFocused();
@@ -584,6 +591,7 @@ test("keyboard users can complete the computer reconnect journey one step at a t
   const firstCheckButton = page.getByRole("button", { name: "It still didn’t open" });
   await expect(firstCheckButton).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(serviceHypothesis).toContainText("less likely");
   await page.getByRole("button", { name: "Yes, I have one" }).click();
   await page.getByRole("button", { name: "A computer" }).click();
   await page.getByRole("button", { name: "Change my previous answer" }).click();
